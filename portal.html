@@ -2,7 +2,7 @@
 <title>Школа №1273. Единая система контроля качества образования</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#f3f6fb;color:#142d50;font:15px/1.5 system-ui}header,nav,main{padding:18px max(4%,(100% - 1370px)/2)}header,nav,.row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}header,nav,section,dialog,.card{background:white}header b{font-size:21px;letter-spacing:-.7px}header b:before{content:'▥';padding:5px 10px;background:#145ada;color:white;border-radius:10px;margin-right:10px}small,p,summary{color:#506985}header small{margin-left:auto}nav{padding-block:8px;flex-wrap:nowrap;overflow:auto;border-block:1px solid #dee6f2}button,input,select,.card,a{font:inherit;border:1px solid #dbe4f2;background:white;color:#174eae;border-radius:9px;padding:9px 13px;max-width:100%;text-decoration:none}button,a,summary{cursor:pointer}button,nav{white-space:nowrap}nav button{border:0;font-size:14px}button:hover,a:hover,.card:hover{background:#e4eeff}.on,.primary{background:#155bcc;color:white}.on:hover,.primary:hover{background:#114ba8}h1{font-size:clamp(23px,3vw,34px);line-height:1.2;letter-spacing:-1px;margin:18px 0 24px}h2{font-size:19px;margin:6px 0 14px}section,.card,dialog{border:1px solid #dce5f1;border-radius:17px;padding:20px;margin-bottom:16px}dialog{margin:auto;width:min(460px,94%)}dialog::backdrop{background:#112e5360}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(245px,100%),1fr));gap:14px;margin-bottom:20px}.card{white-space:normal;text-align:left;margin:0;display:grid;gap:12px}.card strong{font-size:21px;line-height:1.18}.hero{background:linear-gradient(112deg,#123b85,#1764d5);color:white;padding:28px}.hero small{color:#d8eaff}.hero h1{max-width:680px}.scroll{overflow:auto;max-height:65vh}table{border-collapse:separate;border-spacing:0;width:100%;font-size:14px}th,td{text-align:left;padding:10px;white-space:nowrap;border-bottom:1px solid #e5ecf5;background:white}th{position:sticky;top:0;background:#edf3fc;z-index:2}td:first-child,th:first-child{position:sticky;left:0;z-index:1}th:first-child{z-index:3}.cal td,.cal th{padding:4px;text-align:center;min-width:43px;border-right:1px solid #edf2fa}.cal :is(td,th):first-child{text-align:left;min-width:128px;max-width:185px;white-space:normal}.cal button{padding:7px;border:0;font-weight:600}.cal td:not(:first-child) button{font-size:11px;display:block;margin:2px auto}.off{background:#f5f7fb}.group td{background:#eef4fe}.tag{display:inline-block;font-size:12px;padding:4px 8px;border-radius:7px;background:#dceaff;color:#104ba8}.АТ{background:#eae5ff;color:#5933ae}.ПА{background:#d7f4ee;color:#006653}.ЕГКР,.ОГЭ{background:#ffe9ce;color:#8b4600}.Резерв,.МЦКО-Р{background:#fce0e7;color:#9c2150}.bar{height:9px;background:#e8effb;border-radius:6px;min-width:90px;overflow:hidden}.bar div{background:#2469da;height:100%}.row{margin-bottom:14px}label{display:grid;gap:5px;margin:12px 0}details{margin:10px 0}#note{color:#963e1b;white-space:pre-line}strong{overflow-wrap:anywhere}@media(max-width:700px){section{padding:12px}header small{display:none}header span{font-size:13px}.cal :is(td,th):first-child{min-width:110px}.grid{gap:9px}nav{position:sticky;top:0;z-index:5}}
-</style>
+.people td,.people th{white-space:nowrap}.people td:nth-child(2),.people th:nth-child(2){position:sticky;left:0;background:#f3f7ff;z-index:1}.people button{padding:5px}.scroll:has(.people){max-height:68vh}.people th{position:sticky;top:0;z-index:2}.people th:nth-child(2){z-index:3}</style>
 <header><b>Школа №1273</b><span>Единая система контроля качества образования</span><small>2026 / 2027</small></header><nav></nav><main><div id="note" role="status"></div><div id="view"></div></main><dialog></dialog>
 <script>
 'use strict'
@@ -14,6 +14,71 @@ const classes=k=>Object.keys(C).filter(c=>parseInt(c)==k),count=k=>sum(classes(k
 const schoolStats=[[9,"","Русский язык",166,[[166,3.55,49,96],[106,3.54,51,95],null,[148,3.18,26,88],[101,3.24,30,89],null,null,null,[166,3.54,49,96],[153,3.24,31,88]]],[9,"9А","Русский язык",30,[[30,3.53,53,97],[30,3.63,63,97],null,[26,3.23,23,96],[26,3.35,35,100],null,null,null,[30,3.63,63,97],[29,3.31,34,97]]],[9,"9Б","Русский язык",33,[[33,3.24,27,94],[19,2.84,5,79],null,[28,2.75,11,64],[18,2.72,6,67],null,null,null,[33,3.15,24,88],[28,2.71,7,64]]],[9,"9Д","Русский язык",20,[[20,4,75,100],null,null,[17,3.65,53,100],null,null,null,null,[20,4,75,100],[17,3.65,53,100]]],[9,"9Е","Русский язык",25,[[25,3.24,24,100],[11,3.45,45,100],null,[24,3,13,88],[16,3.06,25,81],null,null,null,[25,3.28,28,100],[24,3.04,17,88]]],[9,"9И","Русский язык",32,[[32,3.28,34,91],[20,3.55,50,100],null,[29,3.1,21,90],[18,3.33,33,94],null,null,null,[32,3.44,44,97],[29,3.28,34,90]]],[9,"9М","Русский язык",26,[[26,4.27,92,100],[26,3.96,73,100],null,[24,3.54,50,96],[23,3.57,43,96],null,null,null,[26,3.96,73,100],[26,3.58,46,96]]],[9,"","Математика",166,[[166,3.66,52,92],null,null,[164,3.19,36,70],[73,3.36,47,75],null,null,null,[166,3.66,52,92],[165,3.31,40,75]]],[9,"9А","Математика",30,[[30,3.53,47,97],null,null,[30,3.07,33,70],[15,3.4,53,73],null,null,null,[30,3.53,47,97],[30,3.13,33,73]]],[9,"9Б","Математика",33,[[33,2.91,18,73],null,null,[32,2.38,3,34],[17,2.59,12,47],null,null,null,[33,2.91,18,73],[33,2.52,6,45]]],[9,"9Д","Математика",20,[[20,4.95,100,100],null,null,[19,4.79,100,100],null,null,null,null,[20,4.95,100,100],[19,4.79,100,100]]],[9,"9Е","Математика",25,[[25,3.32,36,96],null,null,[25,2.68,12,56],[17,3.24,41,76],null,null,null,[25,3.32,36,96],[25,3.04,28,72]]],[9,"9И","Математика",32,[[32,3.47,47,94],null,null,[32,3.13,31,75],null,null,null,null,[32,3.47,47,94],[32,3.13,31,75]]],[9,"9М","Математика",26,[[26,4.31,85,100],null,null,[26,3.73,62,96],[24,3.96,71,96],null,null,null,[26,4.31,85,100],[26,3.92,69,96]]],[9,"","Английский язык",37,[[36,4.42,89,100],null,null,[34,3.59,56,82],null,null,null,null,[36,4.44,89,100],[34,3.59,56,82]]],[9,"","Информатика",81,[[78,4.06,77,100],null,null,[74,3.76,65,93],null,null,null,null,[78,4.06,77,100],[74,3.76,65,93]]],[9,"","Физика",36,[[35,3.97,74,100],null,null,[30,3.6,53,100],null,null,null,null,[35,3.97,74,100],[30,3.6,53,100]]],[9,"","Химия",14,[[14,4.07,71,93],null,null,[14,2.64,14,50],null,null,null,null,[14,4.07,71,93],[14,2.64,14,50]]],[9,"","Биология",18,[[17,3.41,29,100],null,null,[14,3.57,57,100],null,null,null,null,[17,3.41,29,100],[14,3.57,57,100]]],[9,"","География",10,[null,null,null,null,null,null,null,null,null,null]],[9,"","Обществознание",43,[[42,3.5,50,100],null,null,[39,3.1,36,74],[10,3.2,20,100],null,null,null,[42,3.5,50,100],[40,3.1,35,75]]],[9,"","История",null,[null,null,null,null,null,null,null,null,null,null]],[9,"","Литература",null,[null,null,null,null,null,null,null,null,null,null]],[11,"","Русский язык",75,[[74,61.92],null,null,[28,44.82],[26,46.73],null,null,null,[74,61.92],[30,44.37]]],[11,"11А","Русский язык",26,[[25,61.36],null,null,null,null,null,null,null,[25,61.36],null]],[11,"11И","Русский язык",22,[[22,58.91],null,null,[20,49.05],[19,50.42],null,null,null,[22,58.91],[22,48.82]]],[11,"11Э","Русский язык",27,[[27,64.89],null,null,null,null,null,null,null,[27,64.89],null]],[11,"","Математика (база)",15,[[15,3.47,33,100],null,null,null,null,null,null,null,[15,3.47,33,100],null]],[11,"","Математика (профиль)",59,[[58,54.22],null,null,[58,44.07],null,null,null,null,[58,54.22],[58,44.07]]],[11,"","Английский язык",31,[[30,67.33],null,null,[28,65],null,null,null,null,[30,67.33],[28,65]]],[11,"","Информатика",30,[[29,66.72],null,null,[24,52.79],null,null,null,null,[29,66.72],[24,52.79]]],[11,"","Физика",12,[[11,72],null,null,null,null,null,null,null,[11,72],null]],[11,"","Химия",null,[null,null,null,null,null,null,null,null,null,null]],[11,"","Биология",null,[null,null,null,null,null,null,null,null,null,null]],[11,"","География",null,[null,null,null,null,null,null,null,null,null,null]],[11,"","Обществознание",24,[[23,54.13],null,null,[19,51.53],[10,44.8],null,null,null,[23,54.13],[19,50.32]]],[11,"","История",16,[[14,53.07],null,null,[13,43.92],null,null,null,null,[14,53.07],[13,43.92]]],[11,"","Литература",null,[null,null,null,null,null,null,null,null,null,null]]]
 const stages=['Прогноз · октябрь','Прогноз · январь','Прогноз · апрель','Пробник 1','Пробник 2','Пробник 3','Пробник 4','Пробник 5','Последний прогноз','Последний пробник','Все пробники','Все прогнозы']
 const staffGroups=[[115,145,64,47,9,[["02.12.2026","23.11.2026","Информатика","Комплексная диагностика ЕГЭ","Высокий","Бегунов А. С."],["13.12.2026","11.12.2026","Основы безопасности и защиты Родины","ПД МПУ уч","Высокий","Богданов А. А."],["26.11.2026","16.10.2026","География","Комплексная диагностика ЕГЭ","Экспертный","Васьков С. А."]]],[21,21,12,7,2,[["04.12.2026","03.12.2026","Профессиональные компетенции воспитателей","ПД МПУ уч","Высокий","Волкова Н. В."],["16.12.2026","15.12.2026","Профессиональные компетенции воспитателей","ПД МПУ уч","Экспертный","Маилова Д. Г."],["16.12.2026","15.12.2026","Профессиональные компетенции воспитателей","ПД МПУ уч","Экспертный","Полякова А. А."]]],[35,36,9,14,6,[["15.12.2026","14.12.2026","ИКТ-компетентность","ПД МПУ уч","Базовый","Акунин А. С."],["08.12.2026","07.12.2026","Метапредметные умения (начальное образование)","Комплексная диагностика НОО","Экспертный","Барыкина Т. А."],["05.12.2026","04.12.2026","Профессиональные компетенции воспитателей","ПД МПУ уч","Высокий","Зарубина А. А."],["26.11.2026","17.11.2026","Профессиональные компетенции педагогов, реализующих АООП","ПД МПУ уч","Базовый","Клипп М. И."],["04.12.2026","03.12.2026","Профессиональные компетенции воспитателей","ПД МПУ уч","Высокий","Колосова Ю. В."],["27.11.2026","23.12.2024","Физическая культура","ПД МПУ уч","Высокий","Макарова Г. В."],["05.12.2026","03.12.2026","Профессиональные компетенции воспитателей","ПД МПУ уч","Экспертный","Репченкова А. А."],["04.12.2026","03.12.2026","Профессиональные компетенции воспитателей","ПД МПУ уч","Экспертный","Чистякова Е. А."]]]]
+let faculty=[]
+function staffRows(sheet,rows){
+ let group=['Мониторинг','Воспитатели','Другие педагоги'].indexOf(sheet),name='',position=''
+ if(group<0||!rows[3]||!String(rows[3][1]).includes('ФИО')||!String(rows[3][5]).includes('Уровень'))return false
+ let list=[]
+ for(let a of rows.slice(4)){
+ if(a[1]){name=a[1];position=a[2]||''}
+ if(!name||!(a[3]||a[5]))continue
+ list.push([group,name,a[2]||position,...Array.from({length:6},(_,j)=>a[j+3]??'')])
+ }
+ faculty=faculty.filter(r=>r[0]!==group).concat(list);return true
+}
+function rosterBox(i){
+ const teachers=i===2
+ return '<section><div class="row">'+btn(teachers?'Поимённо · педагоги':'Поимённо · ученики','openList('+i+')','primary')+btn('Сводка школы','publicReport('+i+')')+'</div><p>Выберите '+(teachers?'книгу мониторинга МЦКО с тремя листами педагогов':'рабочие книги ВШК 9-х и 11-х классов')+' или персональный дашборд HTML. Данные останутся в этой вкладке.</p><input type="file" multiple accept=".xlsx,.html" onchange="readLists(this,'+i+')"></section>'
+}
+async function readLists(input,i){
+ try{
+ if(!input.files.length||busy)return
+ if(dirty&&!confirm('Заменить локальные правки?'))return
+ let files=Array.from(input.files),html=files.find(f=>/\.html$/i.test(f.name))
+ if(html){
+ let raw=(await html.text()).split('<script id="privateData" type="application/json">')[1]?.split('<\/script>')[0]
+ if(!raw)throw Error('Нужен персональный дашборд школы')
+ useLists(JSON.parse(raw))
+ }else{
+ for(let f of files){if(f.size>30000000)throw Error('Книга больше 30 МБ');ingest(await xlsx(f))}
+ }
+ linked=[];syncInfo='Нет подключённых книг';openList(i)
+ }catch(e){$('#note').textContent=e.message}
+}
+function useLists(data){
+ let next=[]
+ for(let [c,people] of data.students){
+ if(!/^(9|11)[А-ЯЁ]$/.test(c))throw Error('Неизвестный класс')
+ for(let [name,risk,subjects] of people)for(let [sub,status,...v] of subjects){
+ if(!/^(выбран|обязательный)$/i.test(status))continue
+ let r={c,name:String(name),sub:String(sub),status:String(status),risk:/^(да|1|true)$/i.test(risk),type:'ВШК',f:null}
+ let vals=v.map(x=>mark(r)?grade(num(x)):num(x));r.p=vals.slice(0,3);r.m=vals.slice(3,8);next.push(r)
+ }}
+ faculty=[];for(let [sheet,rows] of data.teachers)staffRows(sheet,rows)
+ R=next
+}
+function openList(i,k=0){
+ let t=i===2,all=R.filter(r=>r.type==='ВШК')
+ if(!(t?faculty.length:all.length)){view.innerHTML='<h1>'+names[i]+'</h1>'+rosterBox(i);return}
+ let opts=t?['Все категории','Учителя','Воспитатели','Другие педагоги']:['Все классы',...uniq(all.map(r=>r.c)).sort((a,b)=>a.localeCompare(b,'ru',{numeric:true}))]
+ let filtered=t?faculty.filter(r=>!k||r[0]===k-1):all.filter(r=>!k||r.c===opts[k])
+ let subjects=uniq(filtered.map(r=>t?r[3]:r.sub).filter(Boolean)).sort()
+ view.innerHTML='<h1>'+names[i]+'</h1><section><div class="row">'+btn('Сводка школы','publicReport('+i+')')+(!t?btn('Аналитика по ученикам','localAnalysis()'):'')+btn('Обновить из файла','showLoad('+i+')')+'</div><div class="row">'+opts.map((x,j)=>btn(x,'openList('+i+','+j+')',j===k?'primary':'')).join('')+'</div><div class="row"><input id="findPerson" placeholder="Поиск по ФИО" oninput="drawList()"><select aria-label="Предмет" id="personSub" onchange="drawList()">'+opt(['Все предметы',...subjects])+'</select>'+(t?'<select id="personLevel" aria-label="Уровень" onchange="drawList()">'+opt(['Все уровни',...uniq(filtered.map(r=>r[5]).filter(Boolean))])+'</select>':'<label><input id="onlyRisk" type="checkbox" onchange="drawList()">Группа риска</label>')+'</div><div id="listRows"></div></section>'
+ const norm=x=>String(x).toLowerCase().replaceAll('ё','е')
+ window.drawList=()=>{
+ let q=norm($('#findPerson').value.trim()),subject=$('#personSub'),level=$('#personLevel')
+ let a=filtered.filter(r=>norm(t?r[1]:r.name).includes(q)&&(!subject.selectedIndex||subject.value===(t?r[3]:r.sub))&&(t?(!level.selectedIndex||level.value===r[5]):(!$('#onlyRisk').checked||r.risk)))
+ let body=t?a.map(r=>tr([['Учителя','Воспитатели','Другие педагоги'][r[0]],...r.slice(1).map(x=>esc(x||'—'))])).join(''):a.map(r=>tr([esc(r.c),btn(r.name,'personCard('+R.indexOf(r)+')'),...[r.sub,r.status||'—',r.risk?'Да':'—',...r.p,...r.m,r.f].map(x=>esc(x??'—')),btn('Изменить','changeRow('+R.indexOf(r)+')')])).join('')
+ $('#listRows').innerHTML='<p>'+(t?'Записей · '+a.length:'Учеников · '+uniq(a.map(r=>r.c+'|'+r.name)).length+'　Предметных записей · '+a.length)+'</p>'+(a.length?tbl(t?['Категория','ФИО','Должность','Предмет','Дата сдачи','Уровень','Вид диагностики','Предмет сдачи','Публикация']:['Класс','ФИО · карточка','Предмет','Статус','Риск','Октябрь','Январь','Апрель','№1','№2','№3','№4','№5','Факт','Правка'],body,'people'):'<p>Совпадений нет</p>')
+ }
+ window.drawList()
+}
+function personCard(j){
+ let r=R[j]
+ dlg.innerHTML='<h2>'+esc(r.name)+' · '+esc(r.c)+'</h2>'+tbl(['Предмет','Окт','Янв','Апр','№1','№2','№3','№4','№5','Факт'],R.filter(x=>x.type===r.type&&x.c===r.c&&x.name===r.name).map(x=>tr([x.sub,...x.p,...x.m,x.f].map(v=>esc(v??'—')))).join(''))+btn('Закрыть','dlg.close()');dlg.showModal()
+}
+function showLoad(i){view.innerHTML=rosterBox(i)}
+function localAnalysis(){view.innerHTML='<h1>'+names[page]+'</h1>'+btn('Поимённо','openList('+page+')');analysisPage()}
 function staffPanel(k=0){
  const labels=['Все категории','Учителя','Воспитатели','Другие педагоги'],groups=k?[staffGroups[k-1]]:staffGroups
  const total=j=>sum(groups.map(g=>g[j])),levels=[total(2),total(3),total(4)],n=sum(levels),stamp=d=>d.split('.').reverse().join('')
@@ -22,7 +87,7 @@ function staffPanel(k=0){
 }
 function publicReport(i,y=9,c='',sub='',stage=10){
 const local=btn('Подключить Excel и редактировать','go(8)')
-view.innerHTML='<h1>'+names[i]+'</h1>'
+view.innerHTML='<h1>'+names[i]+'</h1><div class="row">'+btn(i===2?'Поимённо · педагоги':'Поимённо · ученики','openList('+i+')','primary')+'</div>'
 if(i===2||i===5){
 if(i===2)view.innerHTML+='<section id="staffPanel"></section>'
 view.innerHTML+='<section><small>Педагоги · МЦКО · 16 декабря 2026</small><h2>Охват диагностикой</h2><div class="grid">'+card('Всего педагогов',156)+card('Есть результат','150 · 96,2%')+card('Опубликовано','148 · 94,9%')+card('Нет результата',6)+'</div>'+bar(148/156*100)+'<p>С 30 ноября число педагогов с опубликованным результатом выросло на 6.</p>'+tbl(['Показатель','30 ноября','16 декабря','Изменение'],[['Есть результат',144,150,'+6'],['Опубликовано',142,148,'+6'],['Ожидают публикации',2,2,0],['Нет результата',12,6,'−6']].map(tr).join(''))+'</section>'
@@ -49,10 +114,10 @@ function go(i){
  if(!i)view.innerHTML='<section class="hero"><small>ГБОУ ШКОЛА №1273　 /　 2026–2027</small><h1>Единая система контроля качества образования</h1>'+btn('Открыть календарь →','go(1)')+' '+btn('ВШК','go(4)')+' '+btn('Диагностики МЦКО','go(2)')+'</section><div class="grid">'+card('Обучающихся',sum(Object.values(C)).toLocaleString('ru'))+card('Классов',Object.keys(C).length)+card('Записей в календаре',E.length)+card('ВШК · 9-е и 11-е классы',251)+'</div><div class="grid">'+names.slice(1).map((x,j)=>'<button class="card" onclick="go('+(j+1)+')"><small>0'+(j+1)+'　↗</small><strong>'+x+'</strong><small>'+desc[j+1]+'</small></button>').join('')+'</div>'
  if(i==1){view.innerHTML+='<section><div class="row">'+btn('‹','month(-1)')+'<select aria-label="Месяц" id="month" onchange="mo=this.selectedIndex;cal()">'+opt(months,months[mo])+'</select>'+btn('›','month(1)')+btn('+ Мероприятие','edit(-1)','primary')+'</div><div class="row"><input id="q" placeholder="Предмет, класс, педагог" oninput="cal()"><select id="gr" onchange="cal()">'+opt(['Все параллели',...grades])+'</select><select id="kind" onchange="cal()">'+opt(['Все виды',...uniq(E.map(e=>e.t)),'Другое'].filter((x,i,a)=>a.indexOf(x)==i))+'</select>'+btn('Развернуть / свернуть','opened=opened.size?new Set():new Set(grades);cal()')+'</div><div id="calendar"></div></section><small>АТ — аттестационные периоды и завершение года. ПА — границы этапов. Даты по графикам КОМ и письму ДОНМ от 04.12.2026. Сроки для отдельных проектов уточняйте по разделу 3 письма. Изменения действуют в этой вкладке.</small>';cal()}
 
- if([2,3,4,5].includes(i)){if(R.some(r=>i==2?r.type=='МЦКО':i==5||r.type=='ВШК')){analysisPage();view.innerHTML+=btn(i===2?'Диагностики педагогов':'Сводка школы','publicReport('+i+')')}else publicReport(i)}
+ if([2,3,4,5].includes(i)){if(i===2&&faculty.length||[3,4].includes(i)&&R.some(r=>r.type==='ВШК'))openList(i);else if(R.some(r=>i==2?r.type=='МЦКО':i==5||r.type=='ВШК'))localAnalysis();else publicReport(i)}
  if(i==6)view.innerHTML+='<section><h2>'+sum(Object.values(C))+' обучающихся · '+Object.keys(C).length+' классов</h2><p>'+(Object.keys(leaders).length?'Локальная выгрузка':'На 15.12.2026 · только классы с указанной численностью')+'</p>'+grades.map(k=>'<details><summary>'+k+'-е классы　·　'+count(k)+' чел.　·　'+classes(k).length+' кл.</summary>'+tbl(['Класс','Численность','Классный руководитель'],classes(k).map(c=>tr([esc(c),C[c]+' '+btn('Изменить','editCount('+Object.keys(C).indexOf(c)+')'),esc(leaders[c]||'Локально')])).join(''))+'</details>'+bar(count(k)*100/Math.max(...grades.map(count)))).join('')+'</section>'
  if(i==7)view.innerHTML+='<section><h2>Математика · 6 класс</h2><p>Разбор контрольных работ по элементам содержания и предметным умениям.</p><a href="#matrix" onclick="document.getElementById(&quot;matrix&quot;).hidden=false;return false">Открыть матрицу КОМ</a><iframe id="matrix" loading="lazy" hidden title="Матрица КОМ" style="border:0;width:100%;height:75vh" src="./index.html"></iframe></section><section><h2>После диагностики</h2><details open><summary>Как выбрать тему для повторения</summary><p>Сопоставьте задания с КЭС. Разберите с классом частую ошибку, предложите похожее задание с другими условиями. Через неделю проверьте то же умение.</p></details><details><summary>Как проверить динамику</summary><p>В разделе ВШК выберите один предмет и класс. Сравните результаты двух пробников тех же учеников. Отдельно проверьте пропуски и расхождения с последним прогнозом.</p></details></section>'
- if(i==8)dataPage()
+ if(i==8){dataPage();view.innerHTML+=rosterBox(2)+rosterBox(4)}
 }
 function month(n){mo=Math.min(5,Math.max(0,mo+n));$('#month').selectedIndex=mo;cal()}
 function cal(){
@@ -123,7 +188,7 @@ let linked=[],dirty=false,busy=false,syncInfo='Нет подключённых �
 function changeRow(i){
  const r=R[i],values=[...r.p,...r.m,r.f],five=mark(r)
  dlg.innerHTML='<h2>'+esc(r.c+' · '+r.sub)+'</h2><p>'+esc(r.name)+'</p><form><div class="grid">'+values.map((v,k)=>'<label>'+(k==8?'Факт':stages[k])+'<input type="number" min="'+(five?2:0)+'" max="'+(five?5:100)+'" step="1" value="'+(v??'')+'"></label>').join('')+'</div><p>Пустая ячейка означает отсутствие результата. Изменения действуют в этой вкладке.</p><button class="primary">Применить</button> <button type="button" onclick="dlg.close()">Отмена</button></form>'
- dlg.querySelector('form').onsubmit=e=>{e.preventDefault();let vals=Array.from(dlg.querySelectorAll('input'),x=>num(x.value));r.p=vals.slice(0,3);r.m=vals.slice(3,8);r.f=vals[8];dirty=true;dlg.close();report();$('#note').textContent='Правки в памяти. Скачайте Excel через «Управление данными». Автообновление приостановлено.'}
+ dlg.querySelector('form').onsubmit=e=>{e.preventDefault();let vals=Array.from(dlg.querySelectorAll('input'),x=>num(x.value));r.p=vals.slice(0,3);r.m=vals.slice(3,8);r.f=vals[8];dirty=true;dlg.close();if($('#listRows'))window.drawList();else report();$('#note').textContent='Правки в памяти. Скачайте Excel через «Управление данными». Автообновление приостановлено.'}
  dlg.showModal()
 }
 function editCount(k){
@@ -185,8 +250,8 @@ async function refreshBooks(){
  if(files.some(f=>f.size>30000000))throw Error('Размер книги превышает 30 МБ')
  let books=await Promise.all(files.map(xlsx))
  if(dirty||dlg.open)return
- let before=[R,C,staff,leaders,E];R=[];C={...base};staff=[];leaders={};E=structuredClone(seed)
- try{logs=books.map(ingest)}catch(e){[R,C,staff,leaders,E]=before;throw e}
+ let before=[R,C,staff,leaders,E,faculty];faculty=[];R=[];C={...base};staff=[];leaders={};E=structuredClone(seed)
+ try{logs=books.map(ingest)}catch(e){[R,C,staff,leaders,E,faculty]=before;throw e}
  files.forEach((f,i)=>{linked[i].stamp=f.lastModified;linked[i].portal=books[i].map(x=>x[0]).join('|')==='Результаты 1273|Контингент 1273|КОМ 1273|Педагоги 1273'})
  syncInfo='Подключено книг · '+files.length+' · прочитано в '+new Date().toLocaleTimeString();go(page);$('#note').textContent=syncInfo
  }catch(e){$('#note').textContent='Не удалось обновить Excel. '+e.message}finally{busy=false}
@@ -195,6 +260,7 @@ if(typeof window!=='undefined'&&window.showOpenFilePicker)setInterval(()=>{if(!d
 function ingest(book){
  let messages=[],facts=[],map=[],newClasses={},heads={}
  for(let [sheet,rows] of book){
+ if(staffRows(sheet,rows)){messages.push(sheet+' · МЦКО');continue}
  let [h=[],b=[]]=rows,c=sheet.trim().toUpperCase(),cols=[]
  if(sheet==='Результаты 1273'){
  let next=[]
@@ -220,7 +286,7 @@ function ingest(book){
  for(let i of cols){
  let status=a[i]||'',p=[1,2,3].map(j=>num(a[i+j])),m=[4,5,6,7,8].map(j=>num(a[i+j]))
  if(!/^(выбран|обязательный)$/i.test(status))continue
- let r={c,name:a[1],sub:h[i],risk:/^(да|1|true)$/i.test(a[3]),type:'ВШК',p,m,f:null}
+ let r={c,status,name:a[1],sub:h[i],risk:/^(да|1|true)$/i.test(a[3]),type:'ВШК',p,m,f:null}
  if(mark(r)){r.p=p.map(grade);r.m=m.map(grade)}
  records.push(r)
  }}
