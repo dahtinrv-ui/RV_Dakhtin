@@ -237,7 +237,7 @@ function report(){
  $('#report').innerHTML=html+'<p>Пропуски исключены из средних. В разных этапах состав участников может отличаться. Группа риска берётся из таблицы.</p><details><summary>Индивидуальные результаты · '+a.length+'</summary>'+tbl(['Правка','Класс','Ученик','Предмет','Педагог','Риск','Окт','Янв','Апр','№1','№2','№3','№4','№5','Факт','Факт − прогноз'],a.map(r=>tr([btn('Изменить','changeRow('+R.indexOf(r)+')'),...[r.c,r.name,r.sub,teacher(r),r.risk?'Да':'—',...r.p,...r.m,r.f,ok(r.f)&&ok(last(r.p))?r.f-last(r.p):null].map(x=>esc(x??'—'))])).join(''))+'</details>'
 }
 function dataPage(){
- view.innerHTML+='<section><h2>Синхронизация · 23:00 МСК</h2><p>Публичные сводки обновляются ежедневно. Для записи подключите Google, затем в классе или категории нажмите «Обновить из таблицы». Правки в подключённом листе записываются при подтверждении. Остальные изменения остаются локальными.</p>'+btn(cloudKey&&Date.now()<cloudUntil?'Переподключить Google':'Подключить Google','cloudSetup()','primary')+'</section>'
+ view.innerHTML+='<section><h2>Синхронизация · 23:00 МСК</h2><p>Публичные сводки обновляются ежедневно. Для записи подключите Google, затем в классе или категории нажмите «Обновить из таблицы». Правки в подключённом листе записываются при подтверждении. Остальные изменения остаются локальными.</p>'+btn(cloudKey&&Date.now()<cloudUntil?'Переподключить Google':'Подключить Google','cloudSetup()','primary')+(cloudKey?btn('Проверить чтение','verifyBooks()'):'')+'<p id="cloudStatus" role="status"></p></section>'
  view.innerHTML+='<section><h2>Рабочая книга школы</h2><p>Скачайте отдельную книгу с результатами, контингентом, календарём и назначениями педагогов. В неё попадут локально загруженные ФИО и баллы. Храните её на защищённом устройстве.</p><div class="row">'+btn('Скачать Excel','saveBook(false)','primary')+('showOpenFilePicker' in window?btn('Подключить Excel','connectBooks()')+(linked.length===1&&linked[0].portal?btn('Записать в книгу','saveBook(true)'):'')+btn('Отключить','linked=[];syncInfo=&quot;Отключено&quot;;go(8)'):'')+'</div><p>'+esc(dirty?'Есть локальные правки · автоматическое чтение остановлено':syncInfo)+'</p><p>В Chrome и Edge на компьютере подключённые книги перечитываются в 23:00 МСК при открытой вкладке при изменении файла. Подключение заменяет данные вкладки. Запись доступна только для одной книги формата портала. В Safari выберите файл повторно через импорт ниже.</p><p>Для правки баллов откройте «Индивидуальные результаты» после импорта. Для добавления строк используйте лист «Результаты 1273». Даты КОМ вводите текстом в формате ГГГГ-ММ-ДД. Публичные сводки в файл не входят.</p></section>'
  view.innerHTML+='<section><h2>Локальный импорт Excel</h2><p>Для дополнительного анализа выберите сохранённые книги Excel. Повторный импорт заменяет данные соответствующих классов. Локальные данные не передаются в Google.</p><input type="file" multiple accept=".xlsx,.json" onchange="readFiles(this)"><p id="log"></p>'+btn('Открыть ВШК','go(4)','primary')+' '+btn('Очистить сеанс','location.reload()')+'</section><section><h2>Дополнительные книги XLSX</h2><p>Первая строка содержит заголовки. Каждый тип данных разместите на отдельном листе.</p><details open><summary>Контингент и педагоги</summary><p>Для классных руководителей загрузите школьный контингент с колонками «Класс» и «Класс.руководитель». Численность берётся из последнего заполненного столбца с датой. Для предметников используйте колонки «Класс», «Предмет», «Педагог». Одна строка на сочетание класса и предмета.</p></details><details><summary>Фактические результаты, МЦКО и мониторинги</summary><p>Класс | ФИО | Предмет | Факт | Источник | Шкала | Педагог</p><p>Источник — ВШК, МЦКО или название мониторинга. Шкала — 5 или 100. Для ВШК сначала загрузите книги классов, затем факты с точным совпадением класса, ФИО и предмета. Для повторной загрузки используйте то же название источника.</p></details><details><summary>Календарь</summary><p>Сохраните изменения отдельным файлом JSON, при следующем открытии загрузите его здесь. Файл содержит только календарь. Не вводите персональные данные в названия мероприятий.</p>'+btn('Сохранить календарь','saveCal()')+'</details></section><small>Без внешних запросов. При перезагрузке страницы локальные данные очищаются. Храните выгрузки только на защищённом устройстве.</small>'
  $('#log').textContent=logs.join(' · ')
@@ -424,23 +424,55 @@ async function readFiles(input){
  if(page==8)go(8)
 }
 let schoolData,cloudKey='',cloudUntil=0,cloudIds=[],cloudClient='',cloudReady=new Set(),pendingCloud=false
+let schoolProfile=null
+async function readProfile(file){
+ if(!file||file.size>2048)throw Error('Выберите School1273.json')
+ const data=JSON.parse(await file.text())
+ const hash=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(JSON.stringify(data)))
+ if(Array.from(new Uint8Array(hash),x=>x.toString(16).padStart(2,'0')).join('')!=='3618fb63fc6d9801253d2332a1a5a516dda5457fec50a807f98f282b6d2b73c7')throw Error('Файл не соответствует настройкам школы')
+ return data
+}
 function cloudSetup(){
- dlg.innerHTML='<h2>Подключение редактора</h2><p>Нужен веб-клиент Google OAuth с включённым Sheets API. Адрес возврата '+esc(location.origin+location.pathname)+' . Введите ID клиента школы и адреса нужных книг. Доступ действует в этой вкладке.</p><form>'+['OAuth Client ID','ВШК 9','ВШК 11','МЦКО'].map((x,i)=>'<label>'+x+'<input autocomplete="off" '+(i?'':'required')+' value="'+esc(i?cloudIds[i-1]:cloudClient)+'"></label>').join('')+'<button class="primary">Войти в Google</button> <button type="button" onclick="dlg.close()">Отмена</button></form>'
- dlg.querySelector('form').onsubmit=e=>{
+ if(pendingCloud)return
+ dlg.innerHTML='<h2>Подключение редактора</h2><p>Выберите School1273.json с устройства. Настройки действуют до закрытия или обновления вкладки. Google запросит доступ к таблицам Вашего аккаунта. Портал обращается к трём книгам школы.</p><form><input type="file" accept=".json" aria-label="Настройки школы"><p role="status"></p><button class="primary">Войти в Google</button> <button type="button" onclick="dlg.close()">Отмена</button></form>'
+ const form=dlg.querySelector('form'),status=form.querySelector('p'),submit=form.querySelector('button')
+ submit.disabled=!schoolProfile
+ status.textContent=schoolProfile?'Настройки загружены':'Выберите файл настроек'
+ form.querySelector('input').onchange=async e=>{
+ submit.disabled=true;schoolProfile=null
+ try{schoolProfile=await readProfile(e.target.files[0]);status.textContent='ВШК 9 · ВШК 11 · МЦКО';submit.disabled=false}
+ catch{status.textContent='Проверьте файл School1273.json'}
+ }
+ form.onsubmit=e=>{
  e.preventDefault()
- let [client,...ids]=Array.from(dlg.querySelectorAll('input'),x=>x.value.trim().replace(/^https:\/\/docs\.google\.com\/spreadsheets\/d\/([\w-]+).*$/,'$1'))
- if(!/^[\w-]+\.apps\.googleusercontent\.com$/.test(client)||!ids.some(Boolean)||ids.some(x=>x&&!/^[\w-]{25,100}$/.test(x)))return alert('Проверьте ID клиента и адреса книг')
+ if(!schoolProfile||pendingCloud)return
+ const [client,...ids]=schoolProfile
  let state=crypto.randomUUID(),params=new URLSearchParams({client_id:client,redirect_uri:location.origin+location.pathname,response_type:'token',scope:'https://www.googleapis.com/auth/spreadsheets',state,prompt:'select_account'})
  let pop=window.open('https://accounts.google.com/o/oauth2/v2/auth?'+params,'_blank','popup,width=540,height=720')
  if(!pop)return alert('Разрешите всплывающее окно входа')
  function receive(ev){
  if(ev.origin!==location.origin||ev.source!==pop||ev.data?.state!==state)return
  removeEventListener('message',receive)
- if(!ev.data.access_token)return alert('Вход не выполнен')
- cloudKey=ev.data.access_token;cloudUntil=Date.now()+1000*(Number(ev.data.expires_in)-60);cloudClient=client;cloudIds=ids;cloudReady.clear();dlg.close();go(8)
+ if(!ev.data.access_token)return alert('Вход не выполнен. Проверьте тестового пользователя и настройки OAuth.')
+ cloudKey=ev.data.access_token;cloudUntil=Date.now()+1000*(Number(ev.data.expires_in)-60);cloudClient=client;cloudIds=ids;cloudReady.clear();dlg.close();go(8);verifyBooks()
  }
  addEventListener('message',receive);setTimeout(()=>removeEventListener('message',receive),300000)
  };dlg.showModal()
+}
+async function verifyBooks(){
+ if(pendingCloud)return
+ pendingCloud=true
+ try{
+ const results=await Promise.all(["'9А'!R1:Z2","'11А'!L1:T2","'Мониторинг'!F4"].map(async(range,y)=>{
+ const name=['ВШК 9','ВШК 11','МЦКО'][y]
+ try{
+ const r=await cloudCall(y,'/'+encodeURIComponent(range)+'?valueRenderOption=UNFORMATTED_VALUE')
+ const valid=y===2?/уровень/i.test(r.values?.[0]?.[0]):r.values?.[1]?.length===9
+ return name+' · '+(valid?'чтение доступно':'проверьте заголовки')
+ }catch(e){return name+' · '+(e.message.startsWith('Google Таблицы')?e.message:'нет подключения')}
+ }))
+ if($('#cloudStatus'))$('#cloudStatus').textContent=results.join(' / ')
+ }finally{pendingCloud=false}
 }
 async function cloudCall(y,path,body){
  if(!cloudIds[y]||!cloudKey||!(Date.now()<cloudUntil))throw Error('Подключите книгу через «Управление данными»')
