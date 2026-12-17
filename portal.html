@@ -91,6 +91,8 @@ async function decryptRoster(pass){
  const secret=await crypto.subtle.importKey('raw',new TextEncoder().encode(pass.toLowerCase().replace(/[-\s]/g,'')),'PBKDF2',false,['deriveKey'])
  const key=await crypto.subtle.deriveKey({name:'PBKDF2',hash:'SHA-256',iterations:600000,salt:bytes.slice(0,16)},secret,{name:'AES-GCM',length:256},false,['decrypt'])
  const raw=await crypto.subtle.decrypt({name:'AES-GCM',iv:bytes.slice(16,28)},key,bytes.slice(28))
+ profileKey=await makeProfileKey(secret)
+ await restoreSettings()
  return new Response(new Blob([raw]).stream().pipeThrough(new DecompressionStream('gzip'))).json()
 }
 async function unlockLists(form,i){
@@ -425,7 +427,32 @@ async function readFiles(input){
  if(page==8)go(8)
 }
 let schoolData,cloudKey='',cloudUntil=0,cloudIds=[],cloudClient='',cloudReady=new Set(),pendingCloud=false
-let schoolProfile=null
+let schoolProfile=null,profileKey=null,profileSaved=false
+const profileStore='1273.settings.v1'
+function makeProfileKey(secret){
+ return crypto.subtle.deriveKey({name:'PBKDF2',hash:'SHA-256',iterations:600000,salt:new TextEncoder().encode('School1273.settings.v1')},secret,{name:'AES-GCM',length:256},false,['encrypt','decrypt'])
+}
+async function restoreSettings(){
+ schoolProfile=null;profileSaved=false
+ try{
+ const saved=localStorage.getItem(profileStore)
+ if(!saved||saved.length>4096)return
+ const bytes=Uint8Array.from(atob(saved),c=>c.charCodeAt(0))
+ const data=await crypto.subtle.decrypt({name:'AES-GCM',iv:bytes.slice(0,12)},profileKey,bytes.slice(12))
+ schoolProfile=await readProfile(new Blob([data]));profileSaved=true
+ }catch{}
+}
+async function rememberSettings(){
+ if(!profileKey||!schoolProfile)throw Error()
+ const iv=crypto.getRandomValues(new Uint8Array(12))
+ const bytes=await crypto.subtle.encrypt({name:'AES-GCM',iv},profileKey,new TextEncoder().encode(JSON.stringify(schoolProfile)))
+ localStorage.setItem(profileStore,btoa(String.fromCharCode(...iv,...new Uint8Array(bytes))))
+ profileSaved=true
+}
+function forgetSettings(){
+ try{localStorage.removeItem(profileStore)}catch{return alert('Браузер не разрешил удалить настройки')}
+ schoolProfile=null;profileSaved=false;cloudKey='';cloudIds=[];cloudClient='';cloudUntil=0;cloudReady.clear();readStatus='';dlg.close();go(8)
+}
 async function readProfile(file){
  if(!file||file.size>2048)throw Error('Выберите School1273.json')
  const data=JSON.parse(await file.text())
@@ -435,8 +462,17 @@ async function readProfile(file){
 }
 function cloudSetup(){
  if(pendingCloud)return
- dlg.innerHTML='<h2>Подключение редактора</h2><small>Google Identity Services</small><p>Выберите School1273.json с устройства. Настройки действуют до закрытия или обновления вкладки. Google запросит доступ к таблицам Вашего аккаунта. Портал обращается к трём книгам школы.</p><form><input type="file" accept=".json" aria-label="Настройки школы"><p role="status"></p><button class="primary">Войти в Google</button> <button type="button" onclick="dlg.close()">Отмена</button></form>'
- const form=dlg.querySelector('form'),status=form.querySelector('p'),submit=form.querySelector('button')
+ dlg.innerHTML='<h2>Подключение редактора</h2><small>Google Identity Services</small><p>'+(schoolProfile?'Настройки загружены. Можно сразу войти в Google.':'Выберите School1273.json с устройства.')+' Сохранить настройки можно только в этом браузере. Google запросит доступ к таблицам Вашего аккаунта. Портал обращается к трём книгам школы.</p><form><input type="file" accept=".json" aria-label="Настройки школы"><div class="row"><button type="button" id="rememberProfile">Запомнить на этом устройстве</button><button type="button" id="forgetProfile">Забыть настройки</button></div><small id="savedProfile"></small><p role="status"></p><button class="primary">Войти в Google</button> <button type="button" onclick="dlg.close()">Отмена</button></form>'
+ const form=dlg.querySelector('form'),status=form.querySelector('p'),submit=form.querySelector('button.primary')
+ const remember=form.querySelector('#rememberProfile'),forget=form.querySelector('#forgetProfile'),saved=form.querySelector('#savedProfile')
+ function savedState(){
+ remember.hidden=profileSaved;remember.disabled=!schoolProfile||!profileKey
+ forget.hidden=!profileSaved
+ saved.textContent=profileSaved?'Настройки сохранены в этом браузере.':'На общем компьютере не сохраняйте настройки.'
+ }
+ savedState()
+ remember.onclick=async()=>{remember.disabled=true;try{await rememberSettings();savedState()}catch{remember.disabled=false;saved.textContent='Не удалось сохранить настройки. Проверьте разрешения браузера.'}}
+ forget.onclick=forgetSettings
  function readyGoogle(){
  submit.disabled=!schoolProfile||!window.google?.accounts?.oauth2
  status.textContent=!window.google?.accounts?.oauth2?'Загрузка входа Google…':schoolProfile?'ВШК 9 · ВШК 11 · МЦКО':'Выберите файл настроек'
@@ -450,8 +486,8 @@ function cloudSetup(){
  document.head.append(script)
  }
  form.querySelector('input').onchange=async e=>{
- submit.disabled=true;schoolProfile=null
- try{schoolProfile=await readProfile(e.target.files[0]);readyGoogle()}
+ submit.disabled=true;schoolProfile=null;savedState()
+ try{schoolProfile=await readProfile(e.target.files[0]);savedState();readyGoogle()}
  catch{status.textContent='Проверьте файл School1273.json'}
  }
  form.onsubmit=e=>{
