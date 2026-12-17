@@ -1,4 +1,4 @@
-<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; connect-src 'self' https://sheets.googleapis.com; frame-src 'self'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; connect-src 'self' https://sheets.googleapis.com https://accounts.google.com/gsi/; frame-src 'self' https://accounts.google.com/gsi/; script-src 'unsafe-inline' https://accounts.google.com/gsi/client; style-src 'unsafe-inline' https://accounts.google.com/gsi/style; base-uri 'none'; form-action 'none'">
 <title>Школа №1273. Единая система контроля качества образования</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#f3f6fb;color:#142d50;font:15px/1.5 system-ui}header,nav,main{padding:18px max(4%,(100% - 1370px)/2)}header,nav,.row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}header,nav,section,dialog,.card{background:white}header b{font-size:21px;letter-spacing:-.7px}header b:before{content:'▥';padding:5px 10px;background:#145ada;color:white;border-radius:10px;margin-right:10px}small,p,summary{color:#506985}header small{margin-left:auto}nav{padding-block:8px;flex-wrap:nowrap;overflow:auto;border-block:1px solid #dee6f2}button,input,select,.card,a{font:inherit;border:1px solid #dbe4f2;background:white;color:#174eae;border-radius:9px;padding:9px 13px;max-width:100%;text-decoration:none}button,a,summary{cursor:pointer}button,nav{white-space:nowrap}nav button{border:0;font-size:14px}button:hover,a:hover,.card:hover{background:#e4eeff}.on,.primary{background:#155bcc;color:white}.on:hover,.primary:hover{background:#114ba8}h1{font-size:clamp(23px,3vw,34px);line-height:1.2;letter-spacing:-1px;margin:18px 0 24px}h2{font-size:19px;margin:6px 0 14px}section,.card,dialog{border:1px solid #dce5f1;border-radius:17px;padding:20px;margin-bottom:16px}dialog{margin:auto;width:min(460px,94%)}dialog::backdrop{background:#112e5360}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(245px,100%),1fr));gap:14px;margin-bottom:20px}.card{white-space:normal;text-align:left;margin:0;display:grid;gap:12px}.card strong{font-size:21px;line-height:1.18}.hero{background:linear-gradient(112deg,#123b85,#1764d5);color:white;padding:28px}.hero small{color:#d8eaff}.hero h1{max-width:680px}.scroll{overflow:auto;max-height:65vh}table{border-collapse:separate;border-spacing:0;width:100%;font-size:14px}th,td{text-align:left;padding:10px;white-space:nowrap;border-bottom:1px solid #e5ecf5;background:white}th{position:sticky;top:0;background:#edf3fc;z-index:2}td:first-child,th:first-child{position:sticky;left:0;z-index:1}th:first-child{z-index:3}.cal td,.cal th{padding:4px;text-align:center;min-width:43px;border-right:1px solid #edf2fa}.cal :is(td,th):first-child{text-align:left;min-width:128px;max-width:185px;white-space:normal}.cal button{padding:7px;border:0;font-weight:600}.cal td:not(:first-child) button{font-size:11px;display:block;margin:2px auto}.off{background:#f5f7fb}.group td{background:#eef4fe}.tag{display:inline-block;font-size:12px;padding:4px 8px;border-radius:7px;background:#dceaff;color:#104ba8}.АТ{background:#eae5ff;color:#5933ae}.ПА{background:#d7f4ee;color:#006653}.ЕГКР,.ОГЭ{background:#ffe9ce;color:#8b4600}.Резерв,.МЦКО-Р{background:#fce0e7;color:#9c2150}.bar{height:9px;background:#e8effb;border-radius:6px;min-width:90px;overflow:hidden}.bar div{background:#2469da;height:100%}.row{margin-bottom:14px}label{display:grid;gap:5px;margin:12px 0}details{margin:10px 0}#note{color:#963e1b;white-space:pre-line}strong{overflow-wrap:anywhere}@media(max-width:700px){section{padding:12px}header small{display:none}header span{font-size:13px}.cal :is(td,th):first-child{min-width:110px}.grid{gap:9px}nav{position:sticky;top:0;z-index:5}}
@@ -434,29 +434,48 @@ async function readProfile(file){
 }
 function cloudSetup(){
  if(pendingCloud)return
- dlg.innerHTML='<h2>Подключение редактора</h2><p>Выберите School1273.json с устройства. Настройки действуют до закрытия или обновления вкладки. Google запросит доступ к таблицам Вашего аккаунта. Портал обращается к трём книгам школы.</p><form><input type="file" accept=".json" aria-label="Настройки школы"><p role="status"></p><button class="primary">Войти в Google</button> <button type="button" onclick="dlg.close()">Отмена</button></form>'
+ dlg.innerHTML='<h2>Подключение редактора</h2><small>Google Identity Services</small><p>Выберите School1273.json с устройства. Настройки действуют до закрытия или обновления вкладки. Google запросит доступ к таблицам Вашего аккаунта. Портал обращается к трём книгам школы.</p><form><input type="file" accept=".json" aria-label="Настройки школы"><p role="status"></p><button class="primary">Войти в Google</button> <button type="button" onclick="dlg.close()">Отмена</button></form>'
  const form=dlg.querySelector('form'),status=form.querySelector('p'),submit=form.querySelector('button')
- submit.disabled=!schoolProfile
- status.textContent=schoolProfile?'Настройки загружены':'Выберите файл настроек'
+ function readyGoogle(){
+ submit.disabled=!schoolProfile||!window.google?.accounts?.oauth2
+ status.textContent=!window.google?.accounts?.oauth2?'Загрузка входа Google…':schoolProfile?'ВШК 9 · ВШК 11 · МЦКО':'Выберите файл настроек'
+ }
+ readyGoogle()
+ if(!window.google?.accounts?.oauth2){
+ const script=document.createElement('script')
+ script.src='https://accounts.google.com/gsi/client';script.async=true
+ script.onload=readyGoogle
+ script.onerror=()=>{status.textContent='Вход Google недоступен. Проверьте подключение и откройте это окно снова.';script.remove()}
+ document.head.append(script)
+ }
  form.querySelector('input').onchange=async e=>{
  submit.disabled=true;schoolProfile=null
- try{schoolProfile=await readProfile(e.target.files[0]);status.textContent='ВШК 9 · ВШК 11 · МЦКО';submit.disabled=false}
+ try{schoolProfile=await readProfile(e.target.files[0]);readyGoogle()}
  catch{status.textContent='Проверьте файл School1273.json'}
  }
  form.onsubmit=e=>{
  e.preventDefault()
  if(!schoolProfile||pendingCloud)return
  const [client,...ids]=schoolProfile
- let state=crypto.randomUUID(),params=new URLSearchParams({client_id:client,redirect_uri:location.origin+location.pathname,response_type:'token',scope:'https://www.googleapis.com/auth/spreadsheets',state,prompt:'select_account'})
- let pop=window.open('https://accounts.google.com/o/oauth2/v2/auth?'+params,'_blank','popup,width=540,height=720')
- if(!pop)return alert('Разрешите всплывающее окно входа')
- function receive(ev){
- if(ev.origin!==location.origin||ev.source!==pop||ev.data?.state!==state)return
- removeEventListener('message',receive)
- if(!ev.data.access_token)return alert('Вход не выполнен. Проверьте тестового пользователя и настройки OAuth.')
- cloudKey=ev.data.access_token;cloudUntil=Date.now()+1000*(Number(ev.data.expires_in)-60);cloudClient=client;cloudIds=ids;cloudReady.clear();dlg.close();go(8);verifyBooks()
- }
- addEventListener('message',receive);setTimeout(()=>removeEventListener('message',receive),300000)
+ if(!window.google?.accounts?.oauth2)return
+ const scope='https://www.googleapis.com/auth/spreadsheets'
+ const finish=message=>{form.querySelector("input").disabled=false;status.textContent=message;submit.disabled=false}
+ const attempt=crypto.randomUUID()
+ form.dataset.attempt=attempt
+ const active=()=>dlg.open&&form.isConnected&&form.dataset.attempt===attempt
+ try{
+ form.querySelector('input').disabled=true;submit.disabled=true;status.textContent='Выберите аккаунт с доступом к таблицам школы'
+ const oauth=window.google.accounts.oauth2.initTokenClient({
+ client_id:client,scope,prompt:'select_account',include_granted_scopes:false,
+ error_callback:err=>{if(active())finish(err.type==='popup_failed_to_open'?'Разрешите всплывающие окна для портала и повторите вход.':'Окно входа закрыто. Повторите вход.')},
+ callback:result=>{
+ if(!active())return
+ if(result.error||!result.access_token||!(Number(result.expires_in)>60))return finish('Google не подтвердил вход. Проверьте тестового пользователя.')
+ if(!window.google.accounts.oauth2.hasGrantedAllScopes(result,scope))return finish('Нет разрешения на работу с таблицами.')
+ cloudKey=result.access_token;cloudUntil=Date.now()+1000*(Number(result.expires_in)-60);cloudClient=client;cloudIds=ids;cloudReady.clear();dlg.close();go(8);verifyBooks()
+ }})
+ oauth.requestAccessToken()
+ }catch{finish('Не удалось запустить вход Google. Повторите подключение.')}
  };dlg.showModal()
 }
 async function verifyBooks(){
@@ -533,13 +552,6 @@ function scoreCell(i,k){
  }catch(err){form.querySelector('[role=status]').textContent=err.message}finally{pendingCloud=false;form.querySelector('button').disabled=false}
  };dlg.showModal()
 }
-function cloudReturn(){
- let p=new URLSearchParams(location.hash.slice(1))
- if(!p.has('state')||!(p.has('access_token')||p.has('error')))return false
- history.replaceState(null,'',location.pathname)
- if(window.opener)window.opener.postMessage(Object.fromEntries(p),location.origin)
- window.close();return true
-}
 const staffSheets=['Мониторинг','Воспитатели','Другие педагоги']
 async function pullStaff(k){
  if(!schoolData||pendingCloud||dirty)return alert('Откройте исходный снимок без локальных правок')
@@ -573,6 +585,7 @@ function nightlyBooks(){
  setTimeout(()=>{nightlyBooks();if(linked.length&&!dirty)refreshBooks()},next-now)
 }
 
-if(!cloudReturn())schoolLogin()
+if(/(?:^#|&)(access_token|error)=/.test(location.hash))history.replaceState(null,'',location.pathname)
+schoolLogin()
 window.addEventListener('pageshow',e=>{if(e.persisted)location.reload()})
 </script></html>
