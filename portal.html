@@ -1,4 +1,4 @@
-<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; connect-src 'self'; frame-src 'self'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<!doctype html><html lang="ru"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; connect-src 'self' https://sheets.googleapis.com; frame-src 'self'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
 <title>Школа №1273. Единая система контроля качества образования</title>
 <style>
 *{box-sizing:border-box}body{margin:0;background:#f3f6fb;color:#142d50;font:15px/1.5 system-ui}header,nav,main{padding:18px max(4%,(100% - 1370px)/2)}header,nav,.row{display:flex;align-items:center;gap:10px;flex-wrap:wrap}header,nav,section,dialog,.card{background:white}header b{font-size:21px;letter-spacing:-.7px}header b:before{content:'▥';padding:5px 10px;background:#145ada;color:white;border-radius:10px;margin-right:10px}small,p,summary{color:#506985}header small{margin-left:auto}nav{padding-block:8px;flex-wrap:nowrap;overflow:auto;border-block:1px solid #dee6f2}button,input,select,.card,a{font:inherit;border:1px solid #dbe4f2;background:white;color:#174eae;border-radius:9px;padding:9px 13px;max-width:100%;text-decoration:none}button,a,summary{cursor:pointer}button,nav{white-space:nowrap}nav button{border:0;font-size:14px}button:hover,a:hover,.card:hover{background:#e4eeff}.on,.primary{background:#155bcc;color:white}.on:hover,.primary:hover{background:#114ba8}h1{font-size:clamp(23px,3vw,34px);line-height:1.2;letter-spacing:-1px;margin:18px 0 24px}h2{font-size:19px;margin:6px 0 14px}section,.card,dialog{border:1px solid #dce5f1;border-radius:17px;padding:20px;margin-bottom:16px}dialog{margin:auto;width:min(460px,94%)}dialog::backdrop{background:#112e5360}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(245px,100%),1fr));gap:14px;margin-bottom:20px}.card{white-space:normal;text-align:left;margin:0;display:grid;gap:12px}.card strong{font-size:21px;line-height:1.18}.hero{background:linear-gradient(112deg,#123b85,#1764d5);color:white;padding:28px}.hero small{color:#d8eaff}.hero h1{max-width:680px}.scroll{overflow:auto;max-height:65vh}table{border-collapse:separate;border-spacing:0;width:100%;font-size:14px}th,td{text-align:left;padding:10px;white-space:nowrap;border-bottom:1px solid #e5ecf5;background:white}th{position:sticky;top:0;background:#edf3fc;z-index:2}td:first-child,th:first-child{position:sticky;left:0;z-index:1}th:first-child{z-index:3}.cal td,.cal th{padding:4px;text-align:center;min-width:43px;border-right:1px solid #edf2fa}.cal :is(td,th):first-child{text-align:left;min-width:128px;max-width:185px;white-space:normal}.cal button{padding:7px;border:0;font-weight:600}.cal td:not(:first-child) button{font-size:11px;display:block;margin:2px auto}.off{background:#f5f7fb}.group td{background:#eef4fe}.tag{display:inline-block;font-size:12px;padding:4px 8px;border-radius:7px;background:#dceaff;color:#104ba8}.АТ{background:#eae5ff;color:#5933ae}.ПА{background:#d7f4ee;color:#006653}.ЕГКР,.ОГЭ{background:#ffe9ce;color:#8b4600}.Резерв,.МЦКО-Р{background:#fce0e7;color:#9c2150}.bar{height:9px;background:#e8effb;border-radius:6px;min-width:90px;overflow:hidden}.bar div{background:#2469da;height:100%}.row{margin-bottom:14px}label{display:grid;gap:5px;margin:12px 0}details{margin:10px 0}#note{color:#963e1b;white-space:pre-line}strong{overflow-wrap:anywhere}@media(max-width:700px){section{padding:12px}header small{display:none}header span{font-size:13px}.cal :is(td,th):first-child{min-width:110px}.grid{gap:9px}nav{position:sticky;top:0;z-index:5}}
@@ -28,6 +28,7 @@ function staffRows(sheet,rows){
 }
 let schoolBooks=null,bookYear=0,bookIndex=0,bookMode='full',signedIn=false
 function loadSnapshot(data){
+ schoolData=data
  schoolBooks=data.books
  data.students=[]
  schoolBooks.forEach((sheets,y)=>sheets.forEach(([c,rows])=>{
@@ -52,10 +53,10 @@ function bookView(y=bookYear,j=bookIndex,mode='full'){
  bookYear=y;bookIndex=j;bookMode=mode
  let sheets=schoolBooks[y],[c,rows]=sheets[j],isClass=/^(9|11)[А-ЯЁ]$/.test(c),start=y?11:17
  let cls=sheets.map(([s],n)=>/^(9|11)[А-ЯЁ]$/.test(s)?btn(s,'bookView('+y+','+n+')',j===n?'primary':''):'').join('')
- view.innerHTML='<h1>Внутришкольный контроль</h1><section><div class="row">'+btn('9-е классы','bookView(0,0)',y?'':'primary')+btn('11-е классы','bookView(1,0)',y?'primary':'')+btn('Сводка школы','publicReport(4)')+btn('По предметам · правки','openList(4)')+btn('Аналитика','localAnalysis()')+'</div><div class="row">'+cls+'<label>Все листы<select onchange="bookView('+y+',this.selectedIndex)">'+opt(sheets.map(s=>s[0]),c)+'</select></label></div><h2>'+esc(c)+'</h2><small>Срез от 16.12.2026 · значения из рабочей книги. Локальные правки в исходном листе не отображаются.</small><div class="row"><input id="bookFind" type="search" placeholder="ФИО или текст в строке" oninput="drawSheet()">'+(isClass?['Весь лист','Комментарии и подготовка','Все пробники','Прогноз'].map((x,n)=>btn(x,'filterBook('+n+')',n===0?'primary':'')).join(''):'')+'</div><div id="bookGrid"></div></section>'
+ view.innerHTML='<h1>Внутришкольный контроль</h1><section><div class="row">'+btn('9-е классы','bookView(0,0)',y?'':'primary')+btn('11-е классы','bookView(1,0)',y?'primary':'')+btn('Сводка школы','publicReport(4)')+btn('По предметам · локально','openList(4)')+btn('Аналитика','localAnalysis()')+'</div><div class="row">'+cls+'<label>Все листы<select onchange="bookView('+y+',this.selectedIndex)">'+opt(sheets.map(s=>s[0]),c)+'</select></label></div><h2>'+esc(c)+'</h2><small>'+(cloudReady.has(c)?'Подключено · запись в таблицу': 'Локальная копия · изменения до выхода')+' · Нажмите на балл или «+» для правки.</small> '+(isClass?btn('Обновить из таблицы','pullClass('+y+','+j+')')+' '+btn('Подключение','cloudSetup()'):'')+'<div class="row"><input id="bookFind" type="search" placeholder="ФИО или текст в строке" oninput="drawSheet()">'+(isClass?['Весь лист','Комментарии и подготовка','Все пробники','Прогноз'].map((x,n)=>btn(x,'filterBook('+n+')',n===0?'primary':'')).join(''):'')+'</div><div id="bookGrid"></div></section>'
  window.filterBook=n=>{bookMode=['full','notes','mock','forecast'][n];drawSheet()}
  window.drawSheet=()=>{
- const q=$('#bookFind').value.trim().toLowerCase().replaceAll('ё','е'),w=Math.max(...rows.map(r=>r.length)),cols=Array.from({length:w},(_,k)=>k).filter(k=>!isClass||bookMode==='full'||k<2||(bookMode==='notes'?k<(y?6:12)||k>=start+9*(y?12:11):k>=start&&k<start+9*(y?12:11)&&(bookMode==='mock'?(k-start)%9>=4:[1,2,3].includes((k-start)%9))))
+ const q=$('#bookFind').value.trim().toLowerCase().replaceAll('ё','е'),w=Math.max(isClass?start+9*(y?12:11):0,...rows.map(r=>r.length)),cols=Array.from({length:w},(_,k)=>k).filter(k=>!isClass||bookMode==='full'||k<2||(bookMode==='notes'?k<(y?6:12)||k>=start+9*(y?12:11):k>=start&&k<start+9*(y?12:11)&&(bookMode==='mock'?(k-start)%9>=4:[1,2,3].includes((k-start)%9))))
  let head='<tr><th>Строка</th>'+cols.map(k=>'<th>'+letters(k)+'</th>').join('')+'</tr>'
  if(isClass)head+='<tr><th>1–2</th>'+cols.map(k=>{
  let main=rows[0][k]||(k===1?'ФИО':k>=start&&k<start+9*(y?12:11)?rows[0][k-(k-start)%9]:!y&&k>=4&&k<=9?rows[0][k<7?4:7]:'')
@@ -64,7 +65,7 @@ function bookView(y=bookYear,j=bookIndex,mode='full'){
  rows.forEach((r,idx)=>{
  if(isClass&&idx<2||q&&!r.join(' ').toLowerCase().replaceAll('ё','е').includes(q))return
  if(isClass?r[1]:r.some(Boolean))n++
- body+='<tr><td>'+(idx+1)+'</td>'+cols.map(k=>'<td>'+(isClass&&k===1&&r[1]?btn(r[1],'bookCard('+idx+')'):esc(r[k]))+'</td>').join('')+'</tr>'
+ body+='<tr><td>'+(idx+1)+'</td>'+cols.map(k=>'<td>'+(isClass&&k===1&&r[1]?btn(r[1],'bookCard('+idx+')'):isClass&&idx>=2&&k>=start&&k<start+9*(y?12:11)&&(k-start)%9&&/^(выбран|обязательный)$/i.test(r[k-(k-start)%9])?btn(r[k]==null||r[k]===''?'+':r[k],'scoreCell('+idx+','+k+')'):esc(r[k]))+'</td>').join('')+'</tr>'
  })
  $('#bookGrid').innerHTML='<p>'+(isClass?'Учеников':'Заполненных строк')+' · '+n+'　Столбцов · '+cols.length+'　'+({full:'Весь лист',notes:'Комментарии и подготовка',mock:'Все пробники',forecast:'Прогноз'})[bookMode]+'</p><div class="scroll sheetWrap"><table class="schoolSheet"><thead>'+head+'</thead><tbody>'+body+'</tbody></table></div>'
  }
@@ -144,12 +145,12 @@ function openList(i,k=0){
  let opts=t?['Все категории','Учителя','Воспитатели','Другие педагоги']:['Все классы',...uniq(all.map(r=>r.c)).sort((a,b)=>a.localeCompare(b,'ru',{numeric:true}))]
  let filtered=t?faculty.filter(r=>!k||r[0]===k-1):all.filter(r=>!k||r.c===opts[k])
  let subjects=uniq(filtered.map(r=>t?r[3]:r.sub).filter(Boolean)).sort()
- view.innerHTML='<h1>'+names[i]+'</h1><section><div class="row">'+btn('Сводка школы','publicReport('+i+')')+(!t?btn('Аналитика по ученикам','localAnalysis()'):'')+btn('Обновить из файла','showLoad('+i+')')+'</div><div class="row">'+opts.map((x,j)=>btn(x,'openList('+i+','+j+')',j===k?'primary':'')).join('')+'</div><div class="row"><input id="findPerson" placeholder="Поиск по ФИО" oninput="drawList()"><select aria-label="Предмет" id="personSub" onchange="drawList()">'+opt(['Все предметы',...subjects])+'</select>'+(t?'<select id="personLevel" aria-label="Уровень" onchange="drawList()">'+opt(['Все уровни',...uniq(filtered.map(r=>r[5]).filter(Boolean))])+'</select>':'<label><input id="onlyRisk" type="checkbox" onchange="drawList()">Группа риска</label>')+'</div><div id="listRows"></div></section>'
+ view.innerHTML='<h1>'+names[i]+'</h1><section><div class="row">'+btn('Сводка школы','publicReport('+i+')')+(!t?btn('Аналитика по ученикам','localAnalysis()'):'')+(t&&k?btn('Обновить из таблицы','pullStaff('+(k-1)+')'):'')+btn('Обновить из файла','showLoad('+i+')')+'</div><div class="row">'+opts.map((x,j)=>btn(x,'openList('+i+','+j+')',j===k?'primary':'')).join('')+'</div><div class="row"><input id="findPerson" placeholder="Поиск по ФИО" oninput="drawList()"><select aria-label="Предмет" id="personSub" onchange="drawList()">'+opt(['Все предметы',...subjects])+'</select>'+(t?'<select id="personLevel" aria-label="Уровень" onchange="drawList()">'+opt(['Все уровни',...uniq(filtered.map(r=>r[5]).filter(Boolean))])+'</select>':'<label><input id="onlyRisk" type="checkbox" onchange="drawList()">Группа риска</label>')+'</div><div id="listRows"></div></section>'
  const norm=x=>String(x).toLowerCase().replaceAll('ё','е')
  window.drawList=()=>{
  let q=norm($('#findPerson').value.trim()),subject=$('#personSub'),level=$('#personLevel')
  let a=filtered.filter(r=>norm(t?r[1]:r.name).includes(q)&&(!subject.selectedIndex||subject.value===(t?r[3]:r.sub))&&(t?(!level.selectedIndex||level.value===r[5]):(!$('#onlyRisk').checked||r.risk)))
- let body=t?a.map(r=>tr([['Учителя','Воспитатели','Другие педагоги'][r[0]],...r.slice(1).map(x=>esc(x||'—'))])).join(''):a.map(r=>tr([esc(r.c),btn(r.name,'personCard('+R.indexOf(r)+')'),...[r.sub,r.status||'—',r.risk?'Да':'—',...r.p,...r.m,r.f].map(x=>esc(x??'—')),btn('Изменить','changeRow('+R.indexOf(r)+')')])).join('')
+ let body=t?a.map(r=>tr([['Учителя','Воспитатели','Другие педагоги'][r[0]],...r.slice(1).map((x,z)=>z===4&&cloudReady.has(staffSheets[r[0]])?btn(x||'+','staffLevel('+faculty.indexOf(r)+')'):esc(x||'—'))])).join(''):a.map(r=>tr([esc(r.c),btn(r.name,'personCard('+R.indexOf(r)+')'),...[r.sub,r.status||'—',r.risk?'Да':'—',...r.p,...r.m,r.f].map(x=>esc(x??'—')),btn('Изменить','changeRow('+R.indexOf(r)+')')])).join('')
  $('#listRows').innerHTML='<p>'+(t?'Записей · '+a.length:'Учеников · '+uniq(a.map(r=>r.c+'|'+r.name)).length+'　Предметных записей · '+a.length)+'</p>'+(a.length?tbl(t?['Категория','ФИО','Должность','Предмет','Дата сдачи','Уровень','Вид диагностики','Предмет сдачи','Публикация']:['Класс','ФИО · карточка','Предмет','Статус','Риск','Октябрь','Январь','Апрель','№1','№2','№3','№4','№5','Факт','Правка'],body,'people'):'<p>Совпадений нет</p>')
  }
  view.innerHTML='<div class="row">'+btn('Ученики · ВШК','go(4)')+btn('Педагоги · МЦКО','go(2)')+btn('Закрыть списки','location.reload()')+'</div>'+view.innerHTML
@@ -236,7 +237,8 @@ function report(){
  $('#report').innerHTML=html+'<p>Пропуски исключены из средних. В разных этапах состав участников может отличаться. Группа риска берётся из таблицы.</p><details><summary>Индивидуальные результаты · '+a.length+'</summary>'+tbl(['Правка','Класс','Ученик','Предмет','Педагог','Риск','Окт','Янв','Апр','№1','№2','№3','№4','№5','Факт','Факт − прогноз'],a.map(r=>tr([btn('Изменить','changeRow('+R.indexOf(r)+')'),...[r.c,r.name,r.sub,teacher(r),r.risk?'Да':'—',...r.p,...r.m,r.f,ok(r.f)&&ok(last(r.p))?r.f-last(r.p):null].map(x=>esc(x??'—'))])).join(''))+'</details>'
 }
 function dataPage(){
- view.innerHTML+='<section><h2>Рабочая книга школы</h2><p>Скачайте отдельную книгу с результатами, контингентом, календарём и назначениями педагогов. В неё попадут локально загруженные ФИО и баллы. Храните её на защищённом устройстве.</p><div class="row">'+btn('Скачать Excel','saveBook(false)','primary')+('showOpenFilePicker' in window?btn('Подключить Excel','connectBooks()')+(linked.length===1&&linked[0].portal?btn('Записать в книгу','saveBook(true)'):'')+btn('Отключить','linked=[];syncInfo=&quot;Отключено&quot;;go(8)'):'')+'</div><p>'+esc(dirty?'Есть локальные правки · автоматическое чтение остановлено':syncInfo)+'</p><p>В Chrome и Edge на компьютере подключённые книги перечитываются каждые 30 секунд в активной вкладке при изменении файла. Подключение заменяет данные вкладки. Запись доступна только для одной книги формата портала. В Safari выберите файл повторно через импорт ниже.</p><p>Для правки баллов откройте «Индивидуальные результаты» после импорта. Для добавления строк используйте лист «Результаты 1273». Даты КОМ вводите текстом в формате ГГГГ-ММ-ДД. Публичные сводки в файл не входят.</p></section>'
+ view.innerHTML+='<section><h2>Синхронизация · 23:00 МСК</h2><p>Публичные сводки обновляются ежедневно. Для записи подключите Google, затем в классе или категории нажмите «Обновить из таблицы». Правки в подключённом листе записываются при подтверждении. Остальные изменения остаются локальными.</p>'+btn(cloudKey&&Date.now()<cloudUntil?'Переподключить Google':'Подключить Google','cloudSetup()','primary')+'</section>'
+ view.innerHTML+='<section><h2>Рабочая книга школы</h2><p>Скачайте отдельную книгу с результатами, контингентом, календарём и назначениями педагогов. В неё попадут локально загруженные ФИО и баллы. Храните её на защищённом устройстве.</p><div class="row">'+btn('Скачать Excel','saveBook(false)','primary')+('showOpenFilePicker' in window?btn('Подключить Excel','connectBooks()')+(linked.length===1&&linked[0].portal?btn('Записать в книгу','saveBook(true)'):'')+btn('Отключить','linked=[];syncInfo=&quot;Отключено&quot;;go(8)'):'')+'</div><p>'+esc(dirty?'Есть локальные правки · автоматическое чтение остановлено':syncInfo)+'</p><p>В Chrome и Edge на компьютере подключённые книги перечитываются в 23:00 МСК при открытой вкладке при изменении файла. Подключение заменяет данные вкладки. Запись доступна только для одной книги формата портала. В Safari выберите файл повторно через импорт ниже.</p><p>Для правки баллов откройте «Индивидуальные результаты» после импорта. Для добавления строк используйте лист «Результаты 1273». Даты КОМ вводите текстом в формате ГГГГ-ММ-ДД. Публичные сводки в файл не входят.</p></section>'
  view.innerHTML+='<section><h2>Локальный импорт Excel</h2><p>Для дополнительного анализа выберите сохранённые книги Excel. Повторный импорт заменяет данные соответствующих классов. Локальные данные не передаются в Google.</p><input type="file" multiple accept=".xlsx,.json" onchange="readFiles(this)"><p id="log"></p>'+btn('Открыть ВШК','go(4)','primary')+' '+btn('Очистить сеанс','location.reload()')+'</section><section><h2>Дополнительные книги XLSX</h2><p>Первая строка содержит заголовки. Каждый тип данных разместите на отдельном листе.</p><details open><summary>Контингент и педагоги</summary><p>Для классных руководителей загрузите школьный контингент с колонками «Класс» и «Класс.руководитель». Численность берётся из последнего заполненного столбца с датой. Для предметников используйте колонки «Класс», «Предмет», «Педагог». Одна строка на сочетание класса и предмета.</p></details><details><summary>Фактические результаты, МЦКО и мониторинги</summary><p>Класс | ФИО | Предмет | Факт | Источник | Шкала | Педагог</p><p>Источник — ВШК, МЦКО или название мониторинга. Шкала — 5 или 100. Для ВШК сначала загрузите книги классов, затем факты с точным совпадением класса, ФИО и предмета. Для повторной загрузки используйте то же название источника.</p></details><details><summary>Календарь</summary><p>Сохраните изменения отдельным файлом JSON, при следующем открытии загрузите его здесь. Файл содержит только календарь. Не вводите персональные данные в названия мероприятий.</p>'+btn('Сохранить календарь','saveCal()')+'</details></section><small>Без внешних запросов. При перезагрузке страницы локальные данные очищаются. Храните выгрузки только на защищённом устройстве.</small>'
  $('#log').textContent=logs.join(' · ')
 }
@@ -339,7 +341,7 @@ async function refreshBooks(){
  syncInfo='Подключено книг · '+files.length+' · прочитано в '+new Date().toLocaleTimeString();go(page);$('#note').textContent=syncInfo
  }catch(e){$('#note').textContent='Не удалось обновить Excel. '+e.message}finally{busy=false}
 }
-if(typeof window!=='undefined'&&window.showOpenFilePicker)setInterval(()=>{if(!document.hidden)refreshBooks()},30000)
+if(typeof window!=='undefined'&&window.showOpenFilePicker)nightlyBooks()
 function ingest(book){
  let messages=[],facts=[],map=[],newClasses={},heads={}
  for(let [sheet,rows] of book){
@@ -421,6 +423,124 @@ async function readFiles(input){
  }catch(e){logs.push('Ошибка импорта · '+e.message)}
  if(page==8)go(8)
 }
-schoolLogin()
+let schoolData,cloudKey='',cloudUntil=0,cloudIds=[],cloudClient='',cloudReady=new Set(),pendingCloud=false
+function cloudSetup(){
+ dlg.innerHTML='<h2>Подключение редактора</h2><p>Нужен веб-клиент Google OAuth с включённым Sheets API. Адрес возврата '+esc(location.origin+location.pathname)+' . Введите ID клиента школы и адреса нужных книг. Доступ действует в этой вкладке.</p><form>'+['OAuth Client ID','ВШК 9','ВШК 11','МЦКО'].map((x,i)=>'<label>'+x+'<input autocomplete="off" '+(i?'':'required')+' value="'+esc(i?cloudIds[i-1]:cloudClient)+'"></label>').join('')+'<button class="primary">Войти в Google</button> <button type="button" onclick="dlg.close()">Отмена</button></form>'
+ dlg.querySelector('form').onsubmit=e=>{
+ e.preventDefault()
+ let [client,...ids]=Array.from(dlg.querySelectorAll('input'),x=>x.value.trim().replace(/^https:\/\/docs\.google\.com\/spreadsheets\/d\/([\w-]+).*$/,'$1'))
+ if(!/^[\w-]+\.apps\.googleusercontent\.com$/.test(client)||!ids.some(Boolean)||ids.some(x=>x&&!/^[\w-]{25,100}$/.test(x)))return alert('Проверьте ID клиента и адреса книг')
+ let state=crypto.randomUUID(),params=new URLSearchParams({client_id:client,redirect_uri:location.origin+location.pathname,response_type:'token',scope:'https://www.googleapis.com/auth/spreadsheets',state,prompt:'select_account'})
+ let pop=window.open('https://accounts.google.com/o/oauth2/v2/auth?'+params,'_blank','popup,width=540,height=720')
+ if(!pop)return alert('Разрешите всплывающее окно входа')
+ function receive(ev){
+ if(ev.origin!==location.origin||ev.source!==pop||ev.data?.state!==state)return
+ removeEventListener('message',receive)
+ if(!ev.data.access_token)return alert('Вход не выполнен')
+ cloudKey=ev.data.access_token;cloudUntil=Date.now()+1000*(Number(ev.data.expires_in)-60);cloudClient=client;cloudIds=ids;cloudReady.clear();dlg.close();go(8)
+ }
+ addEventListener('message',receive);setTimeout(()=>removeEventListener('message',receive),300000)
+ };dlg.showModal()
+}
+async function cloudCall(y,path,body){
+ if(!cloudIds[y]||!cloudKey||!(Date.now()<cloudUntil))throw Error('Подключите книгу через «Управление данными»')
+ let res=await fetch('https://sheets.googleapis.com/v4/spreadsheets/'+cloudIds[y]+'/values'+path,{method:body?'POST':'GET',headers:{Authorization:'Bearer '+cloudKey,'Content-Type':'application/json'},body:body?JSON.stringify(body):undefined,redirect:'error',cache:'no-store'})
+ if(!res.ok)throw Error('Google Таблицы · '+res.status+' · проверьте доступ и подключение')
+ return res.json()
+}
+async function liveRows(y,c){
+ let ranges=y===2?['A1:I'+({'Мониторинг':149,'Воспитатели':25,'Другие педагоги':40}[c])]:['B1:B70',y?'L1:DO70':'R1:DL70']
+ let q=new URLSearchParams({valueRenderOption:y===2?'FORMATTED_VALUE':'FORMULA'})
+ for(let r of ranges)q.append('ranges',"'"+c+"'!"+r)
+ return (await cloudCall(y,':batchGet?'+q)).valueRanges.map(r=>r.values||[])
+}
+const normCloud=x=>String(x??'').trim().toLowerCase().replace(/\s+/g,' ')
+async function pullClass(y,j){
+ if(pendingCloud||!schoolData)return
+ let [c,rows]=schoolBooks[y][j],start=y?11:17,w=y?108:99
+ if(!['9А','9Б','9Д','9Е','9И','9М','11А','11И','11Э'].includes(c))return
+ if(dirty)return alert('Сначала сохраните локальные изменения в Excel и перезагрузите страницу.')
+ pendingCloud=true
+ try{
+ let [namesLive,grid]=await liveRows(y,c),copy=structuredClone(rows)
+ for(let k=0;k<w;k++)for(let i=0;i<2;i++)if(normCloud(grid[i]?.[k])!==normCloud(rows[i][start+k]))throw Error('Заголовки изменились')
+ let count=0
+ for(let i=2;i<70;i++){
+ let valid=x=>/^(выбран|не выбран|обязательный)$/i.test(String(x).trim())
+ if(!valid(grid[i]?.[0])&&!valid(rows[i]?.[start]))continue
+ if(!valid(grid[i]?.[0])||!valid(rows[i]?.[start])||!namesLive[i]?.[0]||normCloud(namesLive[i][0])!==normCloud(rows[i][1]))throw Error('Изменился состав или порядок класса')
+ count++
+ for(let k=0;k<w;k++){
+ let v=grid[i]?.[k]??''
+ if(String(v).startsWith('='))throw Error('В блоке обнаружены формулы. Запись отключена.')
+ copy[i][start+k]=v
+ }}
+ if(!count||dirty)throw Error('Обновление отменено')
+ schoolBooks[y][j][1]=copy;loadSnapshot(schoolData);cloudReady.add(c);bookView(y,j);$('#note').textContent='Получены результаты · '+c
+ }catch(e){alert(e.message)}finally{pendingCloud=false}
+}
+function scoreCell(i,k){
+ let y=bookYear,j=bookIndex,[c,rows]=schoolBooks[y][j],row=rows[i],start=y?11:17,b=k-(k-start)%9,subject=rows[0][b],five=mark({c,sub:subject}),old=row[k]??'',online=cloudReady.has(c),cell=letters(k)+(i+1)
+ if(pendingCloud||!row[1]||!subject||!/^выбран$|^обязательный$/i.test(row[b]))return
+ dlg.innerHTML='<h2>'+esc(subject)+'</h2><p>'+esc(c+' · '+row[1]+' · '+rows[1][k]+' · '+cell)+'</p><form><label>Результат<input type="number" step="1" min="'+(five?2:0)+'" max="'+(five?5:100)+'" value="'+esc(old)+'"></label><p>Пустое поле удаляет значение.</p><button class="primary">'+(online?'Записать в таблицу':'Изменить в этой вкладке')+'</button> <button type="button" onclick="dlg.close()">Отмена</button><p role="status"></p></form>'
+ dlg.querySelector('form').onsubmit=async e=>{
+ e.preventDefault();let form=e.target,v=form.querySelector('input').value;v=v===''?'':Number(v)
+ if(String(v)===String(old))return dlg.close()
+ if(!confirm(c+' · '+cell+' · '+(old===''?'—':old)+' → '+(v===''?'очистить':v)+'?'))return
+ pendingCloud=true;form.querySelector('button').disabled=true
+ try{
+ if(dirty&&online)throw Error('Сохраните локальные изменения и обновите страницу')
+ if(online){
+ let [namesLive,g]=await liveRows(y,c)
+ if(!cloudReady.has(c)||normCloud(namesLive[i]?.[0])!==normCloud(row[1])||[0,1,i].some(n=>Array.from({length:9},(_,p)=>b-start+p).some(p=>normCloud(g[n]?.[p])!==normCloud(rows[n][start+p]))))throw Error('Строка изменена. Обновите класс.')
+ await cloudCall(y,':batchUpdate',{valueInputOption:'RAW',data:[{range:"'"+c+"'!"+cell,values:[[v]]}]})
+ let check=await liveRows(y,c)
+ if(String(check[1][i]?.[k-start]??'')!==String(v))throw Error('Запись не подтверждена. Перечитайте класс.')
+ }else dirty=true
+ row[k]=v;loadSnapshot(schoolData);dlg.close();drawSheet();$('#note').textContent=online?'Запись проверена · '+cell:'Локальная правка · сохраните Excel до выхода'
+ }catch(err){form.querySelector('[role=status]').textContent=err.message}finally{pendingCloud=false;form.querySelector('button').disabled=false}
+ };dlg.showModal()
+}
+function cloudReturn(){
+ let p=new URLSearchParams(location.hash.slice(1))
+ if(!p.has('state')||!(p.has('access_token')||p.has('error')))return false
+ history.replaceState(null,'',location.pathname)
+ if(window.opener)window.opener.postMessage(Object.fromEntries(p),location.origin)
+ window.close();return true
+}
+const staffSheets=['Мониторинг','Воспитатели','Другие педагоги']
+async function pullStaff(k){
+ if(!schoolData||pendingCloud||dirty)return alert('Откройте исходный снимок без локальных правок')
+ pendingCloud=true
+ try{
+ let c=staffSheets[k],[rows]=await liveRows(2,c),pair=schoolData.teachers.find(x=>x[0]===c)
+ if(!pair||!rows[4]||!staffRows(c,rows))throw Error('Проверьте структуру листа')
+ pair[1]=rows;cloudReady.add(c);openList(2,k+1)
+ }catch(e){alert(e.message)}finally{pendingCloud=false}
+}
+async function staffLevel(n){
+ let r=faculty[n],k=r[0],c=staffSheets[k],rows=schoolData.teachers.find(x=>x[0]===c)[1],i=faculty.filter(x=>x[0]===k).indexOf(r),idx=rows.map((x,j)=>j>=4&&(x[3]||x[5])?j:null).filter(x=>x!==null)[i]
+ if(pendingCloud||!cloudReady.has(c)||!rows[idx]?.[1]||rows[idx][1]!==r[1])return alert('Для объединённых строк запись недоступна')
+ let v=prompt(r[1]+' · '+r[3]+' · Уровень (Экспертный, Высокий, Базовый)',r[5])
+ if(!v||v===r[5])return
+ if(!['Экспертный','Высокий','Базовый'].includes(v))return alert('Проверьте название уровня')
+ pendingCloud=true
+ try{
+ let cell="'"+c+"'!F"+(idx+1),[fresh]=await liveRows(2,c),raw=await cloudCall(2,'/'+encodeURIComponent(cell)+'?valueRenderOption=FORMULA')
+ if(JSON.stringify(fresh[idx])!==JSON.stringify(rows[idx])||(raw.values?.[0]?.[0]??'')!==r[5])throw Error('Изменения или формула в источнике. Запись отменена.')
+ if(!confirm(c+' · F'+(idx+1)+' → '+v+'?'))return
+ await cloudCall(2,':batchUpdate',{valueInputOption:'RAW',data:[{range:cell,values:[[v]]}]})
+ let [check]=await liveRows(2,c)
+ if(check[idx]?.[5]!==v)throw Error('Запись не подтверждена')
+ rows[idx][5]=v;staffRows(c,rows);openList(2,k+1);$('#note').textContent='Уровень сохранён'
+ }catch(e){alert(e.message)}finally{pendingCloud=false}
+}
+function nightlyBooks(){
+ const now=new Date(Date.now()+10800000),next=new Date(now)
+ next.setUTCHours(23,0,0,0);if(next<=now)next.setUTCDate(next.getUTCDate()+1)
+ setTimeout(()=>{nightlyBooks();if(linked.length&&!dirty)refreshBooks()},next-now)
+}
+
+if(!cloudReturn())schoolLogin()
 window.addEventListener('pageshow',e=>{if(e.persisted)location.reload()})
 </script></html>
