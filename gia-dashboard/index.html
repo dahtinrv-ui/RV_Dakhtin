@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Образовательные результаты · Школа №1273</title>
+  <meta name="description" content="Дашборд образовательных результатов ГБОУ Школа №1273" />
+  <link rel="stylesheet" href="styles.css?v=32" />
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand" aria-label="Школа 1273 — 40 лет">
+      <span class="anniversaryMark" aria-hidden="true"><b>40</b><em>лет</em></span>
+      <span class="brandDivider" aria-hidden="true"></span>
+      <div class="brandText">
+        <span class="brandKicker">Вместе в будущее</span>
+        <strong>Школа №1273</strong>
+        <small>Дашборд образовательных результатов</small>
+      </div>
+    </div>
+    <div class="actions">
+      <label class="button secondary" for="fileInput">Загрузить данные</label>
+      <input id="fileInput" type="file" accept=".csv,.json" hidden />
+      <button class="button" id="downloadTemplate">Скачать шаблон CSV</button>
+    </div>
+  </header>
+
+  <nav class="mainNav" aria-label="Разделы дашборда">
+    <button class="mainTab active" data-main-view="gia" aria-selected="true">ГИА</button>
+    <button class="mainTab" data-main-view="mcko" aria-selected="false">МЦКО</button>
+  </nav>
+
+  <main>
+    <div id="giaView" class="mainView">
+    <section class="giaHero" aria-label="Фильтры ГИА">
+      <div>
+        <span class="eyebrow">Государственная итоговая аттестация</span>
+        <h1>Результаты ГИА</h1>
+        <p>Анализ результатов ЕГЭ и ОГЭ по годам, предметам и педагогам.</p>
+      </div>
+      <div class="controls">
+        <label>Год<select id="yearFilter"></select></label>
+        <label>Экзамен<select id="examFilter"><option>ЕГЭ</option><option>ОГЭ</option></select></label>
+        <label>Предмет<select id="subjectFilter"></select></label>
+        <label>Педагог<select id="teacherFilter"></select></label>
+        <button id="resetFilters" class="linkButton">Сбросить фильтры</button>
+        <span id="status" role="status"></span>
+      </div>
+    </section>
+
+    <section class="kpis" id="kpis"></section>
+
+    <section class="donmPanel" id="donmPanel">
+      <div class="donmHead">
+        <div><span class="eyebrow">Официальные данные ДОНМ</span><h2>Выполнение заданий в формате ЕГЭ</h2></div>
+        <div class="donmFilters">
+          <label>Предмет<select id="donmSubjectFilter"></select></label>
+          <label>Группа<select id="donmClassFilter"></select></label>
+        </div>
+      </div>
+      <p class="donmMethod">Показан процент выполнения от максимального первичного балла. Эти значения не равны среднему тестовому баллу ЕГЭ.</p>
+      <div class="donmKpis" id="donmKpis"></div>
+      <div class="donmGrid">
+        <article class="donmWeak"><h3>Приоритетные задания</h3><div id="donmWeakTasks"></div></article>
+        <article class="donmTasks"><h3>Все задания: школа и Москва</h3><div class="tableWrap"><table><thead><tr><th>№</th><th>Проверяемое содержание</th><th>Уровень</th><th>Группа</th><th>Москва</th><th>Разрыв</th></tr></thead><tbody id="donmTasksBody"></tbody></table></div></article>
+      </div>
+      <p class="donmFoot" id="donmFoot"></p>
+    </section>
+
+    <section class="topicAnalysis" id="topicAnalysis" hidden>
+      <div class="topicHead">
+        <div><span class="eyebrow">Предметный анализ</span><h2 id="topicTitle"></h2></div>
+        <span class="topicSource">МЦКО и ГИА, 2026</span>
+      </div>
+      <div id="topicContent"></div>
+      <p class="topicMethod">Тематические показатели объединяют результаты МЦКО и ГИА. Поэтому значение по теме может отличаться от выполнения конкретного задания ГИА.</p>
+    </section>
+
+    <section class="taskAnalysis" id="taskAnalysis" hidden>
+      <div class="taskHead">
+        <div><span class="eyebrow">Анализ заданий</span><h2 id="taskTitle"></h2></div>
+        <div class="chartTools"><span class="topicSource" id="taskSource"></span></div>
+      </div>
+      <p class="taskNote">Для тестовых заданий указан процент правильных ответов; для заданий с балльным и критериальным оцениванием — доля набранных баллов от максимума.</p>
+      <div class="taskGrid">
+        <div class="taskColumn weak"><h3>Задания с наименьшим процентом выполнения</h3><div id="weakTasks"></div></div>
+        <div class="taskColumn all"><h3>Все задания по частям</h3><div id="allTasks"></div></div>
+      </div>
+      <div id="criteriaTasks" class="criteriaSection"></div>
+      <div id="taskConclusion" class="taskConclusion"></div>
+    </section>
+
+    <section class="grid">
+      <article class="panel span2" id="schoolCityPanel">
+        <div class="panelHead"><div><span class="eyebrow">Сравнение по годам</span><h2>Средние баллы школы по предметам</h2></div><div class="chartTools"><div id="yearsLegend" class="legend"></div><label>Период<select id="yearComparisonPeriodFilter" class="inlineSelect"></select></label></div></div>
+        <div id="yearComparisonChart" class="chart tall"></div>
+      </article>
+      <article class="panel span2" id="gapPanel">
+        <div class="panelHead"><div><span class="eyebrow">Школа и город</span><h2>Сравнение средних баллов по предметам</h2></div><div class="chartTools"><div class="legend"><i class="school"></i>Школа <i class="city"></i>Москва</div><label>Период<select id="schoolCityYearFilter" class="inlineSelect"></select></label></div></div>
+        <div id="schoolCityChart" class="chart tall fitChart"></div>
+      </article>
+      <article class="panel span2">
+        <div class="panelHead"><div><span class="eyebrow">Сравнение</span><h2>Разрыв с городом</h2></div><div class="chartTools"><div class="legend"><i class="school"></i>Выше города <i style="background:#c94949"></i>Ниже города</div><label>Период<select id="gapYearFilter" class="inlineSelect"></select></label></div></div>
+        <div id="gapChart" class="chart tall"></div>
+      </article>
+      <article class="panel span2">
+        <div class="panelHead"><div><span class="eyebrow">Массовость</span><h2>Число участников</h2></div><div class="chartTools"><div id="participantsLegend" class="legend"></div><label>Период<select id="participantsPeriodFilter" class="inlineSelect"></select></label></div></div>
+        <div id="participantsChart" class="chart tall"></div>
+      </article>
+      <article class="panel span2">
+        <div class="panelHead"><div><span class="eyebrow">Предметный срез</span><h2>Результаты по предметам</h2></div><div class="chartTools"><label>Период<select id="tableYearFilter" class="inlineSelect"></select></label><button id="exportData" class="linkButton">Экспорт данных</button></div></div>
+        <div class="tableWrap"><table><thead id="resultsHead"></thead><tbody id="resultsBody"></tbody></table></div>
+      </article>
+    </section>
+
+    <section class="note">
+      <strong>Как обновлять дашборд</strong>
+      <span>Скачайте шаблон, внесите строки нового года и загрузите CSV. Данные сохраняются в этом браузере; экспортируйте резервную копию после обновления.</span>
+      <button id="restoreDemo" class="linkButton">Вернуть исходные данные</button>
+    </section>
+    </div>
+
+    <section id="mckoView" class="mainView mckoView" hidden>
+      <div class="mckoHero">
+        <div>
+          <span class="eyebrow" id="mckoKicker">Диагностика МЦКО · 2025/26 учебный год</span>
+          <h1 id="mckoHeroTitle">Математика · 5 класс</h1>
+          <p id="mckoHeroText">Поэлементный анализ результатов 216 участников городского проекта по стратовому обучению.</p>
+        </div>
+        <div class="mckoFilters" aria-label="Фильтры МЦКО">
+          <label>Предмет<select disabled><option>Математика</option></select></label>
+          <label>Учебный год<select id="mckoYear"><option value="2025/26">2025/26</option><option value="2024/25">2024/25</option></select></label>
+          <label>Класс<select id="mckoClass" disabled><option>5 класс</option></select></label>
+          <label>Разбивка<select id="mckoBreakdown"><option value="classes">По классам</option><option value="strata">По стратам</option></select></label>
+          <label>Группа<select id="mckoGroup"></select></label>
+        </div>
+      </div>
+
+      <div class="mckoKpis" id="mckoKpis"></div>
+
+      <div class="mckoGrid">
+        <article class="panel mckoChartPanel">
+          <div class="panelHead"><div><span class="eyebrow">Профиль результата</span><h2 id="mckoChartTitle">Выполнение элементов работы</h2></div><div class="mckoLegend"><i class="good"></i>70–100% <i class="mid"></i>50–69% <i class="bad"></i>менее 50%</div></div>
+          <div id="mckoElementChart" class="mckoElementChart"></div>
+        </article>
+        <article class="panel mckoPriorities">
+          <div class="panelHead"><div><span class="eyebrow">Зона внимания</span><h2>Наименее успешные элементы</h2></div></div>
+          <div id="mckoWeak"></div>
+        </article>
+      </div>
+
+      <article class="panel mckoMatrixPanel">
+        <div class="panelHead"><div><span class="eyebrow">Сравнение групп</span><h2 id="mckoMatrixTitle">Матрица по классам</h2></div><span class="matrixHint">Цвет показывает уровень выполнения</span></div>
+        <div class="tableWrap mckoTableWrap"><table id="mckoMatrix"></table></div>
+      </article>
+
+      <section class="mckoMethod">
+        <strong>Как читать данные</strong>
+        <p id="mckoMethodText"></p>
+      </section>
+    </section>
+  </main>
+  <script src="task-analytics.js?v=27"></script>
+  <script src="donm-analytics.js?v=27"></script>
+  <script src="mcko-analytics.js?v=4"></script>
+  <script src="app.js?v=31"></script>
+  <script src="egkr-data.js?v=2"></script>
+  <script src="egkr-ui.js?v=2"></script>
+</body>
+</html>
