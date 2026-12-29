@@ -67,6 +67,7 @@
    q('ehPolicy').innerHTML=typeof egkrPolicyPanel==='function'?egkrPolicyPanel(s,g,mode!=='full',g.failed==null&&mode==='full'):'';
   }
   compare();
+  window.renderEgkrCurrent?.(box,{subject:s,className:cls,mode,period:p});
  }
  function kesGroups(g){
   const map=new Map();for(const t of g?.tasks||[]){const k=String(t.kes||'Не указан').replace(/\s+/g,' ');const z=map.get(k)||{max:0,earned:0,tasks:[]};z.max+=t.max;z.earned+=t.percent*t.max;z.tasks.push(t.number);map.set(k,z);}return map;
