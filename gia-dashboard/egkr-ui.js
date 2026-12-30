@@ -6,7 +6,7 @@ const sub=box.querySelector('#egkrSubject'),cls=box.querySelector('#egkrClass'),
 function renderEnglish(d){
  const mode=box.querySelector('#egkrEnglishMode').value||'full',group=d.groups[cls.value],g=group[mode],tasks=g.tasks.filter(t=>t.percent!==null),esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])),tone=v=>v<50?'bad':v<70?'mid':'good',modeTitle={full:'Полный экзамен',written:'Письменная часть · 10.12.26',oral:'Устная часть · 12.12.26'}[mode];
  const val=x=>x==null?'—':fmt(x);
- box.querySelector('#egkrKpis').innerHTML=[['Участники выбранного режима',g.n],[mode==='full'?'Средний тестовый балл':'Средний первичный балл',val(g.average)+(mode==='full'?'':' / '+g.max)],[mode==='full'?'Ниже минимума положения '+d.threshold:'Выполнение выбранной части',mode==='full'?g.failed+' / '+(g.n?fmt(100*g.failed/g.n):'0')+'%':g.n?fmt(100*g.average/g.max)+'%':'—'],['Участвовали только в одной части',group.partialCount]].map(([l,v])=>`<article class="panel"><span>${l}</span><h2>${v}</h2></article>`).join('');
+ box.querySelector('#egkrKpis').innerHTML=[['Участники выбранного режима',g.n],[mode==='full'?'Средний тестовый балл':'Средний первичный балл',val(g.average)+(mode==='full'?'':' / '+g.max)],[mode==='full'?'Ниже федерального порога ЕГЭ '+d.threshold:'Выполнение выбранной части',mode==='full'?g.failed+' / '+(g.n?fmt(100*g.failed/g.n):'0')+'%':g.n?fmt(100*g.average/g.max)+'%':'—'],['Участвовали только в одной части',group.partialCount]].map(([l,v])=>`<article class="panel"><span>${l}</span><h2>${v}</h2></article>`).join('');
  box.querySelector('#egkrTitle').textContent='Выполнение заданий: Английский язык';box.querySelector('#egkrTaskSource').textContent=`ЕГКР · ${modeTitle} · ${cls.value} · участников: ${g.n}`;box.querySelector('#egkrSpecLink').href=d.specification;
  const weak=[...tasks].sort((a,b)=>a.percent-b.percent).slice(0,8);
  box.querySelector('#egkrWeak').innerHTML=g.n?weak.map(t=>`<div class="taskRow"><span class="taskNumber">№ ${t.number}</span><span class="taskFormat"><b class="taskEssence">${esc(t.content)}</b><br>КЭС ${esc(t.kes)}<br>${t.section} · ${t.difficulty}</span><strong class="taskPercent ${tone(t.percent)}">${fmt(t.percent)}%</strong></div>`).join(''):'<p>В выбранном классе нет участников этой части.</p>';
@@ -49,6 +49,7 @@ function selectPeriod(p){selectedPeriod=p;box.hidden=!inDecember||p!=='2026';arc
 periods.querySelectorAll('[data-egkr-period]').forEach(b=>b.onclick=()=>selectPeriod(b.dataset.egkrPeriod));
 function view(dec){inDecember=dec;base.hidden=dec;periods.hidden=!dec;selectPeriod(selectedPeriod);document.getElementById('giaFinal').classList.toggle('secondary',dec);document.getElementById('giaDecember').classList.toggle('secondary',!dec);}document.getElementById('giaFinal').onclick=()=>view(false);document.getElementById('giaDecember').onclick=()=>view(true);
 })();
+
 
 
 
