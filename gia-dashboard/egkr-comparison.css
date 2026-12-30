@@ -1,0 +1,7 @@
+#ehComparePanel .controls{display:flex;flex-wrap:wrap;gap:16px;margin:16px 0}
+#ehComparePanel .controls label{color:#193858;font-size:14px;flex:1 1 240px;min-width:0}
+#ehComparePanel .controls select{width:100%;border:1px solid #bdcddd;color:#17283f;background-color:#fff;font-size:16px}
+#ehComparePanel .tableWrap{overflow-x:auto;max-width:100%}
+#ehComparePanel small{font-size:14px}
+#ehComparePanel .taskNote{font-size:14px;line-height:1.55}
+#ehComparePanel{scroll-margin-top:20px}
